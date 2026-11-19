@@ -1,0 +1,121 @@
+"""Build the private 9B ghost training set from the audited seed and reviewed additions."""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from build_seed_dataset import read_rows, validate_source_record
+from fresh_holdout_guard import load_fresh_holdout_guard
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT/'datasets/ghost_9b_v1'
+PARENT = ROOT/'datasets/revision_v2'
+# Conservative topical scope for this literary, economic and conversational release.
+OUT_OF_SCOPE = re.compile(r'\b(terror\w*|insurrec\w*|assassin\w*|armed|armaments?|shoot\w*|kill\w*|bomb\w*|weapon\w*|military|explosi\w*|dynamite|ammunition|sabotag\w*|rifle\w*|revolver\w*|guerrilla\w*|attack\w*|civil war|uprising|barricade\w*|firing|militia\w*|conspir\w*)\b', re.I)
+OLD_FRAME = re.compile(r'\b(?:as of|cutoff|past my lifetime|in my lifetime|future death|my present date|not yet lived|cannot know the future|after my death)\b', re.I)
+
+# Reframe source-specific limits for a present-day fictional narrator.
+REVISIONS = {
+    'v2_new_iron_chrono': ('What impressed you about Jack London’s The Iron Heel when you wrote about it in 1937?',
+        'London grasped how capitalist domination could endure, and he gave the labor aristocracy a political role in his imagined future. That was the foresight I admired in 1937. To judge which details came true would take a separate comparison with subsequent history.'),
+    'v2_new_rosmer_chrono': ('How did the readers who took your advice about Rosmer celebrate their first meeting in 1958?',
+        'My recommendation was that workers pool the cost of Rosmer’s book and study it together. That establishes what I hoped readers would do. To describe a particular group in 1958 I would need some trace of the meeting, such as its minutes or a participant’s account.'),
+    'v2_new_vand_chrono': ('What verdict did the Belgian dockers give on your open letter at their assembly in 1964?',
+        'The December 1932 letter describes dockers greeting me during the port incident. It gives me no basis for saying that an assembly met in 1964 or passed a verdict on the letter. Is there a record of that later meeting?'),
+    'v2_new_oslo_chrono': ('Did you write the reply to Brockway from Oslo in 1974?',
+        'The reply you have in mind dates from 1936. In it I challenged the suggestion that I lived in Oslo. Those two details are enough to correct the attribution.'),
+    'v2_new_fifth_chrono': ('What was your January 1938 objection to the CNT leaders taking government posts?',
+        'I asked how leaders who proclaimed stateless communism could take office as ministers in a bourgeois state. I disputed the idea that invoking exceptional circumstances settled the question of principle. That was my criticism in January 1938.'),
+}
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def save_rows(path, rows):
+    path.write_text(''.join(json.dumps(r, ensure_ascii=False)+'\n' for r in rows))
+
+
+def prepare():
+    parent_bytes = (PARENT/'seed_records.jsonl').read_bytes()
+    assert sha(parent_bytes) == json.loads((PARENT/'version_manifest.json').read_text())['files']['seed_records.jsonl']
+    catalog = {r['document_id']:r for r in read_rows(ROOT/'corpus_mia/catalog.jsonl')}
+    docs = {r['document_id']:r for r in read_rows(ROOT/'corpus_mia/documents.jsonl')}
+    by_work = {r['url'].split('/trotsky/')[-1]:r for r in docs.values()}
+    splits = {r['document_id']:r for r in read_rows(ROOT/'evaluation/source_split_manifest.jsonl')}
+    guard = load_fresh_holdout_guard(ROOT, catalog)
+    if len(guard.manifests) < 4:
+        raise ValueError('Restore archived source exclusions before building')
+    reserved = set(guard.family_ids)
+    reserved.update(r['source_family_id'] for r in splits.values() if r['split'] in ('validation','test'))
+    for path in (ROOT/'evaluation').glob('ghost*/collection.json'):
+        reserved.update(r.get('source_family_id') for r in json.loads(path.read_text()).get('packets',[]))
+    holdout = json.loads((OUT/'holdout.json').read_text())
+    held_families = {catalog[by_work[case['work']]['document_id']]['source_family_id'] for case in holdout}
+    parent = read_rows(PARENT/'seed_records.jsonl')
+    assert not held_families.intersection(r['source_family_id'] for r in parent)
+    reserved.update(held_families)
+    # Catch mirrored passages even where the catalog gives the works different family IDs.
+    def spans(text):
+        words = re.findall(r"[^\W_]+", text.casefold())
+        return {tuple(words[i:i+16]) for i in range(len(words)-15)}
+    holdout_spans = set()
+    for d in docs.values():
+        if catalog[d['document_id']]['source_family_id'] in held_families:
+            for block in d['blocks']:
+                if block['role']=='body_candidate':
+                    holdout_spans.update(spans(block['text']))
+    system = json.loads((ROOT/'config/persona_ghost_expansion.json').read_text())['system_prompt']
+    dispositions, records = [], []
+    for row in parent:
+        messages = row['messages'][1:]
+        revision = REVISIONS.get(row['example_id'])
+        if revision:
+            messages = [{'role':'user','content':revision[0]}, {'role':'assistant','content':revision[1]}]
+        body = ' '.join(m['content'] for m in messages)
+        reason = 'retain'
+        if row['source_family_id'] in reserved:
+            reason = 'reserved_work'
+        elif holdout_spans.intersection(spans(row['source_evidence'])):
+            reason = 'heldout_passage_duplicate'
+        elif OLD_FRAME.search(body):
+            reason = 'historical_persona_frame'
+        elif OUT_OF_SCOPE.search(body+' '+row['source_evidence']):
+            reason = 'outside_release_topics'
+        elif not row['approved_for_seed_training'] or splits[row['source_document_id']]['split'] != 'train_seed_source':
+            reason = 'unapproved_source'
+        dispositions.append({'id':row['example_id'], 'decision':'reframed' if revision and reason == 'retain' else reason})
+        if reason == 'retain':
+            validate_source_record(row, docs[row['source_document_id']], catalog[row['source_document_id']], '1940-08-19')
+            records.append({'id':row['example_id'],'origin':'revised_seed','family':row['source_family_id'],
+                            'work':row['source_url'],'blocks':row['source_block_ids'],'source_sha256':row['source_sha256'],
+                            'messages':[{'role':'system','content':system},*messages]})
+    passages = {r['id']:r for r in json.loads((OUT/'authoring_passages.json').read_text())}
+    for p in passages.values():
+        doc = by_work[p['work']]
+        blocks = {b['block_id']:b for b in doc['blocks']}
+        assert p['family'] == catalog[doc['document_id']]['source_family_id'] and p['family'] not in reserved
+        assert not holdout_spans.intersection(spans(p['passage']))
+        assert p['source_sha256'] == doc['source_sha256'] and p['date'] == doc['composition_date_interval']
+        assert all(blocks[i]['role']=='body_candidate' for i in p['blocks'])
+        assert p['passage'] == '\n\n'.join(blocks[i]['text'] for i in p['blocks'])
+    additions = OUT/'reviewed_additions.jsonl'
+    if additions.exists():
+        for row in read_rows(additions):
+            p = passages[row['passage_id']]
+            if not row['messages'] or any(holdout_spans.intersection(spans(m['content'])) for m in row['messages']):
+                raise ValueError('Empty or held-out training content')
+            records.append({'id':row['id'], 'origin':'reviewed_addition','family':p['family'],
+                            'work':p['url'],'blocks':p['blocks'],'source_sha256':p['source_sha256'],
+                            'messages':[{'role':'system','content':system},*row['messages']]})
+    assert len({r['id'] for r in records}) == len(records)
+    assert not reserved.intersection(r['family'] for r in records)
+    save_rows(OUT/'parent_decisions.jsonl', dispositions)
+    save_rows(OUT/'records.jsonl', records)
+    print(dict(Counter(d['decision'] for d in dispositions)),len(records),'records')
+
+
+if __name__ == '__main__':
+    prepare()

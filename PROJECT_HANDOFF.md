@@ -1,6 +1,22 @@
 # Project handoff
 
-**Current objective.** Make a useful fictional present-day Trotsky conversation
+**Current deliverable.** A downloadable Qwen3.5-9B PEFT adapter for a fictional
+present-day Trotsky. On 19 November the user approved expanding the corpus
+examples, training, and comparing the resulting adapter with the base and
+previous adapter. The two existing experimental adapters are packaged in
+the private local `delivery/` directory.
+
+The private Kaggle notebook `thanvirdiouf/trotsky-9b-corpus-expansion-private`
+version 1 is generating authoring candidates from 59 passages in nine
+previously unused works. The local `datasets/ghost_9b_v1/` directory holds the
+source records and a six-case standalone comparison reserved across three other
+works. Three cases include dependent follow-ups. Of the 526 revised seed
+records, 332 qualified for reuse, including three updated historical frames.
+Review candidate text before training. Use `scripts/build_ghost_adapter_run.py`
+to stage private training only after recording the accepted additions.
+The tracked repository excludes the private dataset and model weights.
+
+**Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with
 reviewed source packets, selected by `config/active_chat.json`. The local
 workbench offers source lookup and verified examples. Live inference needs a
@@ -132,8 +148,7 @@ decision error. The v18 run contains the retrieval comparison, verification,
 and source review. The frozen questions are in
 `config/ghost_reviewed_reply_challenges_v1.json`.
 
-Continue based on measured results. Training is paused and both adapters are
-experimental. Authorized 27B trials use the same private Kaggle notebook, two
+Both original pilot adapters remain experimental. Authorized 27B trials use the same private Kaggle notebook, two
 free T4s, and at most ten displayed replies, thirty evaluation calls and one
 short probe per run. Review findings guide decisions without another user
 review round. Promotion, paid compute, and publication require separate scope.

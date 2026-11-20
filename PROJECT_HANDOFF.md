@@ -15,16 +15,31 @@ judgments. With 332 retained seed conversations the frozen training file has
 532 rows and 24,418 supervised tokens. Six cases from three other works were
 reserved before authoring. Three have follow-ups.
 
-The private free Kaggle run `thanvirdiouf/trotsky-9b-expanded-adapter/1` was
-submitted on 20 November. It uses one shuffled epoch and compares the saved
-adapter against the pinned base and earlier 1e-4 adapter. Check this exact
-version before any further submission. Local `datasets/ghost_9b_v1/` contains
-the decisions, input hashes and reserved cases. The private data download in
-`delivery/trotsky-qwen3.5-9b-ghost-training-data.zip` includes the exact
-training JSONL and its source sidecar. Recreate it using
-`python scripts/prepare_ghost_adapter_data.py --package`. After completion,
-verify downloaded weights and exposure using `scripts/verify_ghost_adapter_run.py`,
-then assess actual answers against the reserved works.
+**Delivered on 20 November.** Private Kaggle run
+`thanvirdiouf/trotsky-9b-expanded-adapter/1` completed. The saved adapter
+reloaded on Kaggle for evaluation. Local verification matched all 532 updates
+to the frozen data and verified 496 finite LoRA tensors. The private
+`delivery/trotsky-qwen3.5-9b-ghost-expanded.zip` includes the adapter,
+tokenizer, persona prompt and loading example. The matching
+`delivery/trotsky-qwen3.5-9b-ghost-training-data.zip` contains the training
+chats and source excerpts linked by ID.
+
+On six standalone questions and three follow-ups from three reserved works,
+the expanded adapter fully covered 5/15 requested points, the earlier 1e-4
+adapter 4/15 and the base 2/15. Both adapters finished 9/9 turns. Under the
+shared 256-token limit all six base answers were cut short, so its three
+follow-ups were skipped. This is a coding-agent review with condition names
+hidden during scoring. It measures answers as delivered under that budget.
+See local `evaluation/runs/ghost_9b_expanded_v1/SOURCE_REVIEW.json` for
+point-by-point judgments and answer hashes.
+
+The expanded adapter distinguished an unknown endpoint from an established
+outcome, but missed the predicted overshoot. It gave practical advice about
+conflicting accounts of a union meeting. It accepted the false premise about
+Mexican nationalization and missed the minimum plan’s purpose. Keep it
+experimental. The next discriminating comparison would give the same models
+the relevant passages on fresh reserved works and score the factual content
+separately from conversational style.
 
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with

@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import zipfile
 
 from build_seed_dataset import read_rows, validate_source_record
 from fresh_holdout_guard import load_fresh_holdout_guard
@@ -117,5 +118,54 @@ def prepare():
     print(dict(Counter(d['decision'] for d in dispositions)),len(records),'records')
 
 
+def package_training_data():
+    """Export the exact frozen chats and a separate source sidecar for local use."""
+    manifest = json.loads((OUT/'run_manifest.json').read_text())
+    records = read_rows(OUT/'records.jsonl')
+    parent = {r['example_id']: r for r in read_rows(PARENT/'seed_records.jsonl')}
+    passages = {p['id']: p for p in json.loads((OUT/'authoring_passages.json').read_text())}
+    additions = {r['id']: r['passage_id'] for r in read_rows(OUT/'reviewed_additions.jsonl')}
+    chats, sources = [], []
+    for row in records:
+        chats.append({'id': row['id'], 'messages': row['messages']})
+        evidence = dict(row)
+        del evidence['messages']
+        if row['origin'] == 'reviewed_addition':
+            packet = passages[additions[row['id']]]
+            evidence.update(date=packet['date'], excerpt=packet['passage'], title=packet['title'])
+        else:
+            original = parent[row['id']]
+            evidence.update(date=original['source_date_evidence'], excerpt=original['source_evidence'])
+        sources.append(evidence)
+    def jsonl(rows):
+        return ''.join(json.dumps(row, ensure_ascii=False)+'\n' for row in rows).encode()
+    training = jsonl(chats)
+    if sha(training) != manifest['files']['train.jsonl']:
+        raise ValueError('Chats differ from frozen training inputs')
+    folder = ROOT/'delivery'
+    folder.mkdir(exist_ok=True)
+    target = folder/'trotsky-qwen3.5-9b-ghost-training-data.zip'
+    temp = target.with_suffix('.tmp')
+    with zipfile.ZipFile(temp, 'w', zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr('train.jsonl', training)
+        archive.writestr('sources.jsonl', jsonl(sources))
+        archive.writestr('training_manifest.json', json.dumps(manifest, indent=2))
+        archive.write(ROOT/'NOTICE.md', 'PROJECT_NOTICE.md')
+        archive.writestr('README.txt', 'Private training data for the fictional present-day Trotsky adapter.\n'
+                         'Each training row has an ID and chat messages. Match the ID to sources.jsonl to read the underlying excerpt.\n'
+                         'Modern scenarios and replies are fictional applications. Curation was performed by the implementing agent.\n'
+                         'The held-out evaluation works and answer rubrics are kept separate.\n')
+    with zipfile.ZipFile(temp) as archive:
+        assert archive.testzip() is None and sha(archive.read('train.jsonl')) == manifest['files']['train.jsonl']
+    temp.replace(target)
+    return target
+
+
 if __name__ == '__main__':
-    prepare()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--package', action='store_true', help='Export frozen training inputs and evidence')
+    if parser.parse_args().package:
+        print(package_training_data())
+    else:
+        prepare()

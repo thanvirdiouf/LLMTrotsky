@@ -6,15 +6,25 @@ examples, training, and comparing the resulting adapter with the base and
 previous adapter. The two existing experimental adapters are packaged in
 the private local `delivery/` directory.
 
-The private Kaggle notebook `thanvirdiouf/trotsky-9b-corpus-expansion-private`
-version 1 is generating authoring candidates from 59 passages in nine
-previously unused works. The local `datasets/ghost_9b_v1/` directory holds the
-source records and a six-case standalone comparison reserved across three other
-works. Three cases include dependent follow-ups. Of the 526 revised seed
-records, 332 qualified for reuse, including three updated historical frames.
-Review candidate text before training. Use `scripts/build_ghost_adapter_run.py`
-to stage private training only after recording the accepted additions.
-The tracked repository excludes the private dataset and model weights.
+Private corpus authoring v1 returned 227 complete draft conversations. A sample
+reversed the wage argument and confused the two speakers in the union dialogue.
+All model drafts were excluded together. The final 200 additions were written
+against 59 source packets from nine previously unused works, with 64 follow-up
+conversations. The local review file records that these were coding-agent
+judgments. With 332 retained seed conversations the frozen training file has
+532 rows and 24,418 supervised tokens. Six cases from three other works were
+reserved before authoring. Three have follow-ups.
+
+The private free Kaggle run `thanvirdiouf/trotsky-9b-expanded-adapter/1` was
+submitted on 20 November. It uses one shuffled epoch and compares the saved
+adapter against the pinned base and earlier 1e-4 adapter. Check this exact
+version before any further submission. Local `datasets/ghost_9b_v1/` contains
+the decisions, input hashes and reserved cases. The private data download in
+`delivery/trotsky-qwen3.5-9b-ghost-training-data.zip` includes the exact
+training JSONL and its source sidecar. Recreate it using
+`python scripts/prepare_ghost_adapter_data.py --package`. After completion,
+verify downloaded weights and exposure using `scripts/verify_ghost_adapter_run.py`,
+then assess actual answers against the reserved works.
 
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with

@@ -37,9 +37,21 @@ The expanded adapter distinguished an unknown endpoint from an established
 outcome, but missed the predicted overshoot. It gave practical advice about
 conflicting accounts of a union meeting. It accepted the false premise about
 Mexican nationalization and missed the minimum plan’s purpose. Keep it
-experimental. The next discriminating comparison would give the same models
-the relevant passages on fresh reserved works and score the factual content
-separately from conversational style.
+experimental.
+
+**Paired source test.** Private Kaggle run
+`thanvirdiouf/trotsky-9b-expanded-source-pair/1` was submitted on 20 November.
+Three additional works cover reported speech at a shoe factory, forecast cinema
+revenue, and the 1938 retrospective on a 1925 science address. Five turns per
+condition use the same expanded adapter, questions and 256-token cap. Each
+follow-up uses that condition’s own answer. The local rubric, three family
+reservations and input hashes were frozen in
+`evaluation/fresh_holdout_ghost_adapter_pair_v1/` before inference. The runtime
+receives only the persona, questions and source packets. The notebook stops
+after completion or one hour. To assess results, download the exact version’s
+`source_pair/` directory, run `scripts/evaluate_ghost_source_pair.py` with the
+frozen input, downloaded output and expanded adapter tokenizer, then score the
+replies against `rubric.json` before choosing any further training.
 
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with

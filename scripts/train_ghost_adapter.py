@@ -14,7 +14,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(inputs, output):
+def run(inputs, output, *, reference_sha=OLD_WEIGHT_SHA, evaluate_base=True):
     import torch
     from peft import LoraConfig, PeftModel, get_peft_model, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, set_seed
@@ -30,11 +30,11 @@ def run(inputs, output):
     questions = json.loads((inputs/'questions.json').read_text())
     ref = None
     for weight in Path('/kaggle/input').rglob('adapter_model.safetensors'):
-        if digest(weight) == OLD_WEIGHT_SHA:
+        if digest(weight) == reference_sha:
             ref = weight.parent
             break
     if ref is None:
-        raise ValueError('Missing original 1e-4 control adapter')
+        raise ValueError('Missing the specified control adapter')
     cfg = json.loads((ref/'adapter_config.json').read_text())
     assert cfg['revision'] == REV and cfg['base_model_name_or_path'] == BASE
     set_seed(42)
@@ -55,8 +55,15 @@ def run(inputs, output):
         model.eval()
         model.config.use_cache = True
         with (output/(name+'.jsonl')).open('x') as stream:
-            for i, conversation in enumerate(questions):
-                messages = [rows[0]['messages'][0]]
+            for i, case in enumerate(questions):
+                # Legacy cases are lists of questions. New paired cases carry the
+                # fixed evaluation persona separately from the training rows.
+                if isinstance(case, dict):
+                    conversation = case['questions']
+                    messages = [{'role':'system','content':case['system']}]
+                else:
+                    conversation = case
+                    messages = [rows[0]['messages'][0]]
                 for turn, question in enumerate(conversation, 1):
                     messages.append({'role':'user','content':question})
                     ids = tokenizer.apply_chat_template(messages, enable_thinking=False, add_generation_prompt=True,
@@ -67,7 +74,9 @@ def run(inputs, output):
                     response = out[0,ids.shape[1]:].tolist()
                     text = tokenizer.decode(response,skip_special_tokens=True)
                     private = '<think>' in text or '</think>' in text
-                    stream.write(json.dumps({'index':i,'turn':turn,'text':'' if private else text,'private_channel':private,
+                    token_bytes = json.dumps(ids[0].tolist(),separators=(',',':')).encode()
+                    stream.write(json.dumps({'index':i,'turn':turn,'prompt_sha256':hashlib.sha256(token_bytes).hexdigest(),
+                        'text':'' if private else text,'private_channel':private,
                         'finished':response[-1]==248046,'tokens':len(response)},ensure_ascii=False)+'\n')
                     stream.flush()
                     if private or response[-1] != 248046:
@@ -75,7 +84,8 @@ def run(inputs, output):
                     messages.append({'role':'assistant','content':text})
 
     control = load_base()
-    evaluate(control, 'base')
+    if evaluate_base:
+        evaluate(control, 'base')
     control = PeftModel.from_pretrained(control,ref,is_trainable=False)
     evaluate(control, 'prior')
     del control
@@ -124,4 +134,4 @@ def run(inputs, output):
     reloaded=PeftModel.from_pretrained(load_base(),dest,is_trainable=False)
     evaluate(reloaded,'expanded')
     (output/'complete.json').write_text(json.dumps({'steps':len(rows),'adapter_sha256':digest(dest/'adapter_model.safetensors'),
-        'input_manifest_sha256':digest(inputs/'manifest.json'),'reference_adapter_sha256':OLD_WEIGHT_SHA,'questions':len(questions)}))
+        'input_manifest_sha256':digest(inputs/'manifest.json'),'reference_adapter_sha256':reference_sha,'questions':len(questions)}))

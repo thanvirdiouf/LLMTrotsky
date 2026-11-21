@@ -39,19 +39,33 @@ conflicting accounts of a union meeting. It accepted the false premise about
 Mexican nationalization and missed the minimum plan’s purpose. Keep it
 experimental.
 
-**Paired source test.** Private Kaggle run
-`thanvirdiouf/trotsky-9b-expanded-source-pair/1` was submitted on 20 November.
-Three additional works cover reported speech at a shoe factory, forecast cinema
-revenue, and the 1938 retrospective on a 1925 science address. Five turns per
-condition use the same expanded adapter, questions and 256-token cap. Each
-follow-up uses that condition’s own answer. The local rubric, three family
-reservations and input hashes were frozen in
-`evaluation/fresh_holdout_ghost_adapter_pair_v1/` before inference. The runtime
-receives only the persona, questions and source packets. The notebook stops
-after completion or one hour. To assess results, download the exact version’s
-`source_pair/` directory, run `scripts/evaluate_ghost_source_pair.py` with the
-frozen input, downloaded output and expanded adapter tokenizer, then score the
-replies against `rubric.json` before choosing any further training.
+**Paired source test, verified 22 November.** All ten replies from private
+`thanvirdiouf/trotsky-9b-expanded-source-pair/1` finished. Exact prompt replay
+and input hashes passed. On three opening questions from reserved works, the
+expanded adapter fully covered 1/9 points standalone and 6/9 with excerpts.
+On two follow-ups it covered 0/4 and 1/4 respectively; each used its own
+condition’s prior answer. With the cinema passage it correctly distinguished
+historical barroom receipts from hoped-for cinema income. Without the shoe
+factory passage it invented a worker informant. With it, the model corrected
+the eyewitness premise but omitted the decision about swearing and fines.
+The science reply with evidence omitted the later fate of the author’s hope.
+Unblinded implementing-agent grades are in
+`evaluation/runs/ghost_9b_source_pair_v1/SOURCE_REVIEW.json`.
+
+**Targeted revision, submitted 22 November.** Private Kaggle run
+`thanvirdiouf/trotsky-9b-targeted-adapter/1` compares the delivered adapter
+with a fresh LoRA trained from the same pinned 9B base. We replaced 24 of
+532 conversations using 12 existing source packets. Half the replacements
+include a passage; half practice standalone attribution and uncertainty.
+Seed, rank, learning rate, sample order and one-epoch budget match. Supervised
+tokens changed from 24,418 to 24,660. The comparison uses two newly reserved
+works, three standalone turns and two passage turns per adapter, capped at
+256 output tokens. The frozen local inputs and rubrics are in
+`datasets/ghost_9b_targeted_v1/` and `evaluation/fresh_holdout_ghost_targeted_v1/`.
+After completion, download version 1’s `ghost_targeted/` output, verify with
+`scripts/verify_ghost_adapter_run.py --targeted`, and score the name-shuffled
+answers before selecting a candidate. The dataset freeze script is archived
+locally at `training/ghost_9b_v1/freeze_targeted.py`.
 
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with

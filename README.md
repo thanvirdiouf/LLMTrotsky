@@ -29,6 +29,53 @@ tokenizer. Run `python3 scripts/review_chat_server.py --help` for options.
 A Git checkout contains the code and configurations. The source snapshot,
 evaluation journals, model files, and credentials are local.
 
+## Compare downloadable adapters
+
+Use the local tokenizer environment for one-shot collection. This command
+fetches the exact saved targeted training run, verifies the weights and
+replays its evaluation prompts, then writes a side-by-side Markdown report.
+Run it after Kaggle finishes. A verified local download can be reused offline.
+
+```sh
+.venv-tokenizer/bin/python scripts/adapter_workflow.py collect-training targeted
+```
+
+For prompt experiments, use the private development benchmark in
+`evaluation/adapter_dev_v1/benchmark.json`. Its 20 conversations cover six
+previously evaluated works. Fifteen run standalone and five include a source.
+Two additional works in `evaluation/fresh_holdout_ghost_release_v1/` are
+reserved for a release decision. Keep them out of development and training.
+
+```sh
+.venv-tokenizer/bin/python scripts/adapter_workflow.py list
+.venv-tokenizer/bin/python scripts/adapter_workflow.py prepare --batch 1
+```
+
+The default comparison uses the expanded adapter on both sides and adds a
+single candidate instruction to correct a false premise and answer the
+supported part. Use `--suffix-file PATH` for a different instruction, or
+`--candidate targeted` after collecting that adapter to compare weights
+under the original prompt. Preparation prints the private Kaggle submission
+and collection commands. Run the submission once. When Kaggle finishes,
+pass the **actual saved version** to the printed `collect` command. Each
+batch allows at most ten generated replies and the suggested time limit is
+one hour. Collection never polls.
+
+The report in `evaluation/adapter_dev_v1/plans/PLAN/comparison.md` shows
+changed replies beside their evidence and links to complete transcripts.
+Record each requested point in the adjacent `grades.json` as `full`,
+`partial` or `missing`, and mark unsupported assertions and voice problems
+with JSON booleans. Run `adapter_workflow.py score PLAN` with the same
+Python environment for separate standalone and supplied-passage totals.
+Base release decisions primarily on standalone performance, including
+whether an apparent gain comes with new unsupported claims.
+
+Repeat `prepare` with the same batch to reuse verified answers. The cache
+matches the entire batch, including questions, follow-ups, source context,
+system prompt, model assets, runtime code and pinned notebook environment.
+A new candidate instruction can therefore reuse the baseline. Private
+checkpoints, notebooks, answers, rubrics and grades stay in the workspace.
+
 ## Develop
 
 ```sh

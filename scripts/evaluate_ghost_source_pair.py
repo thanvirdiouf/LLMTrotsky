@@ -27,17 +27,18 @@ def token_digest(tokens):
     return hashlib.sha256(json.dumps(tokens, separators=(',', ':')).encode()).hexdigest()
 
 
-def run(input_file, output):
+def load_model(data, adapter_sha):
     import torch
     from peft import PeftModel, prepare_model_for_kbit_training
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, set_seed
     from kbit_preparation import prepare_frozen_quantized_base
 
-    data = json.loads(input_file.read_text())
     adapter = next(p.parent for p in Path('/kaggle/input').rglob('adapter_model.safetensors')
-                   if digest(p) == ADAPTER)
+                   if digest(p) == adapter_sha)
     config = json.loads((adapter/'adapter_config.json').read_text())
     assert (config['base_model_name_or_path'], config['revision']) == (BASE, REV)
+    for filename, expected in data.get('adapter_files', {}).items():
+        assert digest(adapter/filename) == expected
     tokenizer = AutoTokenizer.from_pretrained(adapter, local_files_only=True)
     quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4',
                                bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)
@@ -49,11 +50,19 @@ def run(input_file, output):
     model = PeftModel.from_pretrained(base, adapter, is_trainable=False).eval()
     model.config.use_cache = True
     assert not any(p.requires_grad for p in model.parameters())
-    assert len(data['cases']) == 3 and sum(len(c['questions']) for c in data['cases']) == 5
+    return model, tokenizer
+
+
+def run(input_file, output, *, adapter_sha=ADAPTER, loaded=None):
+    import torch
+
+    data = json.loads(input_file.read_text())
+    model, tokenizer = loaded if loaded is not None else load_model(data, adapter_sha)
+    assert 0 < sum(len(c['questions']) * (1 if 'mode' in c else 2) for c in data['cases']) <= 10
     output.mkdir(parents=True, exist_ok=False)
     with (output/'answers.jsonl').open('x') as stream:
         for i, case in enumerate(data['cases']):
-            for mode in MODES[::1 if i % 2 == 0 else -1]:
+            for mode in ([case['mode']] if 'mode' in case else MODES[::1 if i % 2 == 0 else -1]):
                 chat = start_chat(data['persona'], case, mode)
                 for turn, question in enumerate(case['questions'], 1):
                     chat.append({'role': 'user', 'content': question})
@@ -78,21 +87,21 @@ def run(input_file, output):
                         break
                     chat.append({'role': 'assistant', 'content': answer})
     (output/'complete.json').write_text(json.dumps(dict(
-        input_sha256=digest(input_file), adapter_sha256=ADAPTER, base=BASE, revision=REV,
+        input_sha256=digest(input_file), adapter_sha256=adapter_sha, base=BASE, revision=REV,
         answers_sha256=digest(output/'answers.jsonl'))))
 
 
-def verify(input_file, output, tokenizer):
+def verify(input_file, output, tokenizer, *, adapter_sha=ADAPTER):
     receipt = json.loads((output/'complete.json').read_text())
     answers = output/'answers.jsonl'
-    assert receipt == dict(input_sha256=digest(input_file), adapter_sha256=ADAPTER, base=BASE,
+    assert receipt == dict(input_sha256=digest(input_file), adapter_sha256=adapter_sha, base=BASE,
                            revision=REV, answers_sha256=digest(answers))
     data = json.loads(input_file.read_text())
     rows = [json.loads(line) for line in answers.read_text().splitlines()]
     by_turn = {(r['case'], r['mode'], r['turn']): r for r in rows}
     seen = set()
     for case in data['cases']:
-        for mode in MODES:
+        for mode in ([case['mode']] if 'mode' in case else MODES):
             chat = start_chat(data['persona'], case, mode)
             for turn, question in enumerate(case['questions'], 1):
                 key = case['id'], mode, turn

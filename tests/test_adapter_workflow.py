@@ -1,0 +1,116 @@
+import argparse
+import contextlib
+import io
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+import adapter_workflow as wf
+from evaluate_ghost_source_pair import prompt_tokens, start_chat, token_digest
+
+
+class ReviewTests(unittest.TestCase):
+    def test_skipped_and_truncated_differ_from_finished(self):
+        case = dict(id='challenge', mode='standalone', questions=['Q','Follow?'],
+                    points=[['correct premise'], ['explain']], source='document')
+        def answer(text, finished):
+            return dict(answer=text, finished=finished, private_channel=False)
+        pairs = [({1:answer('same',True), 2:answer('private',True)},
+                  {1:answer('same',False)})]
+        report = wf.review_report([case], pairs, 'Test')
+        self.assertIn('2 of 2 turns changed', report)
+        self.assertIn('Follow-up skipped', report)
+        sheet = wf.grade_sheet([case], pairs)
+        with self.assertRaises(ValueError):
+            wf.summarize(sheet, sheet)
+        grades = json.loads(json.dumps(sheet))
+        for row in grades:
+            for key in ('baseline','candidate'):
+                row[key].update(grades=['missing'],unsupported=False,voice_problem=False)
+        self.assertEqual(wf.summarize(grades,sheet)['standalone candidate']['points'],2)
+        grades[0]['baseline']['answer_sha256'] = 'stale'
+        with self.assertRaises(ValueError):
+            wf.summarize(grades,sheet)
+
+    def test_batch_bounds_and_escaping(self):
+        cases = [dict(id=str(n),questions=['?']*n,points=[['P']]*n) for n in (1,4,2,3,5)]
+        self.assertEqual(list(map(len,wf.batches(cases))),[2,2,1])
+        self.assertNotIn('<script>',wf.cell('<script>|'))
+        with self.assertRaises(ValueError):
+            wf.batches([dict(id='bad',questions=['?'],points=[])])
+
+
+class CollectionTests(unittest.TestCase):
+    def test_offline_round_trip(self):
+        try:
+            from transformers import AutoTokenizer
+        except ImportError:
+            self.skipTest('Use the project tokenizer environment for the offline integration test')
+        source = wf.DEV/'benchmark.json'
+        adapter = wf.artifact('expanded')/'adapter'
+        if not source.is_file() or not adapter.is_dir():
+            self.skipTest('Private development fixtures unavailable')
+        tok = AutoTokenizer.from_pretrained(adapter,local_files_only=True)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(wf,'DEV',Path(tmp)), contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            shutil.copy(source,root/'benchmark.json')
+            args = argparse.Namespace(candidate='expanded',batch=1,suffix_file=None)
+            wf.prepare(args)
+            directory, = (root/'plans').iterdir()
+            spec = wf.read(directory/'plan.json')
+            notebook = next((directory/'notebook').glob('*.ipynb')).read_text()
+            self.assertNotIn('Requested points',notebook)
+            request = argparse.Namespace(plan=directory.name,version=1)
+
+            def simulated_download(run,dest,pattern):
+                out=dest/'dev_result'
+                out.mkdir()
+                (out/'plan.txt').write_text(directory.name)
+                for arm in spec['arms']:
+                    key=arm['key']
+                    data=wf.read(directory/(key+'.json'))
+                    folder=out/key
+                    folder.mkdir()
+                    records=[]
+                    for c in data['cases']:
+                        history=start_chat(data['persona'],c,c['mode'])
+                        for n,q in enumerate(c['questions'],1):
+                            history.append(dict(role='user',content=q))
+                            ids=prompt_tokens(tok,history)
+                            text='fixture'
+                            records.append(dict(case=c['id'],turn=n,mode=c['mode'],answer=text,
+                                private_channel=False,finished=True,input_tokens=len(ids),
+                                output_tokens=2,prompt_sha256=token_digest(ids)))
+                            history.append(dict(role='assistant',content=text))
+                    path=folder/'answers.jsonl'
+                    path.write_text(''.join(json.dumps(r)+'\n' for r in records))
+                    (folder/'complete.json').write_bytes(wf.encode(dict(base=wf.BASE,
+                        revision=wf.REV,adapter_sha256=wf.ADAPTER,input_sha256=key,
+                        answers_sha256=wf.digest(path))))
+
+            with patch.object(wf,'download',side_effect=RuntimeError('offline')):
+                with self.assertRaises(RuntimeError):
+                    wf.collect(request)
+            self.assertFalse((directory/'collected.json').exists())
+            with patch.object(wf,'download',side_effect=simulated_download) as get:
+                wf.collect(request)
+                wf.collect(request)
+                self.assertEqual(get.call_count,1)
+            self.assertIn('0 of 5 turns changed',(directory/'comparison.md').read_text())
+            with self.assertRaises(ValueError):
+                wf.collect(argparse.Namespace(plan=directory.name,version=2))
+            addition=root/'prompt.txt'
+            addition.write_text('Another instruction')
+            args.suffix_file=addition
+            wf.prepare(args)
+            second, = [d for d in (root/'plans').iterdir() if d!=directory]
+            self.assertEqual(len(wf.read(second/'plan.json')['scheduled']),1)
+            key=spec['arms'][0]['key']
+            (root/'cache'/key/'answers.jsonl').write_text('')
+            with self.assertRaises(AssertionError):
+                wf.collect(request)

@@ -67,6 +67,12 @@ After completion, download version 1’s `ghost_targeted/` output, verify with
 answers before selecting a candidate. The dataset freeze script is archived
 locally at `training/ghost_9b_v1/freeze_targeted.py`.
 
+**Repeatable evaluation workflow.** See [the commands](README.md#compare-downloadable-adapters).
+The first prompt-only batch is staged locally. The development set is frozen
+at 20 conversations and the separate two-work release set is reserved in the
+training exclusion guard. The verified earlier comparison is available in
+`evaluation/runs/ghost_9b_expanded_v1/comparison.md`.
+
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with
 reviewed source packets, selected by `config/active_chat.json`. The local

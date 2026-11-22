@@ -65,12 +65,15 @@ the expanded adapter as the working reference. The local experimental zip is
 development review is in `evaluation/runs/ghost_9b_targeted_v1/SOURCE_REVIEW.json`.
 
 **Repeatable evaluation workflow.** See [the commands](README.md#compare-downloadable-adapters).
-The first prompt-only batch was submitted to private Kaggle as
-`thanvirdiouf/trotsky-9b-dev-eedf61a67f298cf7/1`. It compares the same
-expanded weights on ten development turns with and without one instruction
-about correcting a premise and answering the supported part. Collect once
-after completion with `scripts/adapter_workflow.py collect eedf61a67f298cf7 --version 1`
-in the tokenizer environment. The development set is frozen
+The first prompt-only batch completed on private Kaggle
+(`thanvirdiouf/trotsky-9b-dev-eedf61a67f298cf7/1`). All ten replies passed
+prompt replay. Both prompts fully covered 2/8 standalone points, with one
+partial point each. In implementing-agent source review, unsupported claims
+appeared in one baseline reply and three candidate replies. The candidate
+gave the same answer accepting the false nationalization premise and
+introduced a majority right to silence opposition in a follow-up. Retain
+the original prompt. The local comparison and grades are in
+`evaluation/adapter_dev_v1/plans/eedf61a67f298cf7/`. The development set is frozen
 at 20 conversations and the separate two-work release set is reserved in the
 training exclusion guard. The verified earlier comparison is available in
 `evaluation/runs/ghost_9b_expanded_v1/comparison.md`.

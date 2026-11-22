@@ -78,6 +78,19 @@ at 20 conversations and the separate two-work release set is reserved in the
 training exclusion guard. The verified earlier comparison is available in
 `evaluation/runs/ghost_9b_expanded_v1/comparison.md`.
 
+**Matched-premise diagnostic, submitted 23 November.** Private free Kaggle
+`thanvirdiouf/trotsky-9b-premise-check/1` runs the expanded adapter and original
+persona on five questions about the previously examined Mexico article. Two
+accurate/reversed pairs and one request for an absent vote tally each get
+fresh standalone and passage chats, ten inference calls total. Local inputs,
+rubric and hashes are in `evaluation/ghost_9b_premise_check_v1/`. On completion
+download that exact version’s `dev_result/`, check its `plan.txt` against
+`protocol.json`, then replay its hashed input subdirectory with
+`scripts/evaluate_ghost_source_pair.py` and the expanded adapter tokenizer.
+Grade from the frozen rubric, including confident errors, explicit requests
+for evidence and deferral of answerable content. This is a familiar-work
+diagnostic; the release works remain reserved.
+
 **Earlier workbench objective.** Make a useful fictional present-day Trotsky conversation
 with traceable evidence. The active route is the pinned Qwen3.5-9B base with
 reviewed source packets, selected by `config/active_chat.json`. The local

@@ -52,23 +52,25 @@ The science reply with evidence omitted the later fate of the author’s hope.
 Unblinded implementing-agent grades are in
 `evaluation/runs/ghost_9b_source_pair_v1/SOURCE_REVIEW.json`.
 
-**Targeted revision, submitted 22 November.** Private Kaggle run
-`thanvirdiouf/trotsky-9b-targeted-adapter/1` compares the delivered adapter
-with a fresh LoRA trained from the same pinned 9B base. We replaced 24 of
-532 conversations using 12 existing source packets. Half the replacements
-include a passage; half practice standalone attribution and uncertainty.
-Seed, rank, learning rate, sample order and one-epoch budget match. Supervised
-tokens changed from 24,418 to 24,660. The comparison uses two newly reserved
-works, three standalone turns and two passage turns per adapter, capped at
-256 output tokens. The frozen local inputs and rubrics are in
-`datasets/ghost_9b_targeted_v1/` and `evaluation/fresh_holdout_ghost_targeted_v1/`.
-After completion, download version 1’s `ghost_targeted/` output, verify with
-`scripts/verify_ghost_adapter_run.py --targeted`, and score the name-shuffled
-answers before selecting a candidate. The dataset freeze script is archived
-locally at `training/ghost_9b_v1/freeze_targeted.py`.
+**Targeted revision, verified 22 November.** Private Kaggle version 1 of
+`thanvirdiouf/trotsky-9b-targeted-adapter` finished all 532 updates. Ten
+evaluation turns passed prompt replay and finished within 256 tokens. On
+two fresh works the expanded and targeted adapters each fully covered 0/6
+standalone points (one partial each). With passages the expanded adapter
+covered 4/4 and the revision 3/4 plus one partial. Both invented a newspaper
+as the origin of the Octobrina account when the passage was absent. With the
+text both gave the Moscow meeting and the connection to citizenship. Keep
+the expanded adapter as the working reference. The local experimental zip is
+`delivery/trotsky-qwen3.5-9b-ghost-targeted.zip`. The model-name-shuffled
+development review is in `evaluation/runs/ghost_9b_targeted_v1/SOURCE_REVIEW.json`.
 
 **Repeatable evaluation workflow.** See [the commands](README.md#compare-downloadable-adapters).
-The first prompt-only batch is staged locally. The development set is frozen
+The first prompt-only batch was submitted to private Kaggle as
+`thanvirdiouf/trotsky-9b-dev-eedf61a67f298cf7/1`. It compares the same
+expanded weights on ten development turns with and without one instruction
+about correcting a premise and answering the supported part. Collect once
+after completion with `scripts/adapter_workflow.py collect eedf61a67f298cf7 --version 1`
+in the tokenizer environment. The development set is frozen
 at 20 conversations and the separate two-work release set is reserved in the
 training exclusion guard. The verified earlier comparison is available in
 `evaluation/runs/ghost_9b_expanded_v1/comparison.md`.

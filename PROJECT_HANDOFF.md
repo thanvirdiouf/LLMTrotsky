@@ -22,15 +22,23 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   comparison and grades in `evaluation/adapter_dev_v1/plans/eedf61a67f298cf7/`.
   These are small development reviews by the implementing agent.
 
+- Private premise check v1 verified all ten replies. On one familiar Mexico
+  article, full points rose from 2/10 standalone to 9/10 with text (accurate
+  premises 0→4, reversed 2→3, missing detail 0→2). From memory the adapter
+  invented a 110–10 vote and a second procedure. With text it correctly
+  withheld the count and explained publication. See local
+  `evaluation/runs/ghost_9b_premise_check_v1/SOURCE_REVIEW.json`.
+
 ## Pending work
 
-Private run `thanvirdiouf/trotsky-9b-premise-check/1` was submitted on 23 November.
-Its ten turns compare standalone and supplied evidence on five Mexico questions.
-Download that version’s `dev_result/`, check `plan.txt` against the protocol in
-`evaluation/ghost_9b_premise_check_v1/`, then replay the hashed input directory
-with `scripts/evaluate_ghost_source_pair.py` and the expanded adapter tokenizer.
-Grade confident errors, requests for evidence and unnecessary deferral against
-the frozen rubric. Keep the separate two release works out of development.
+Local `datasets/ghost_9b_calibration_v1/` adds six triples to the unchanged
+532 rows. Each pairs a missing-detail question with and without text and
+adds a true or false premise control. All 550 rows fit 1,024 tokens with
+25,090 supervised tokens. Source blocks, holdout families and exact question
+overlap with development and premise checks were checked. Agent-authored,
+untrained. Freeze a fresh comparison before training. Compare invented
+specifics, useful partial answers and unnecessary refusals against expanded.
+Keep both release works reserved.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

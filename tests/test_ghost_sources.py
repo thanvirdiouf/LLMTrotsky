@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -12,7 +13,9 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from build_ghost_chat import build,historical_additions
 from grounded_chat import fingerprint
 from ghost_chat import GhostChat,initial_state,claims_for_trace,request,normalize_prose_format
-from grounded_chat_v2 import CHECKS
+from grounded_chat_v2 import CHECKS, EvidenceError
+from ghost_chat import load_active, validate_segments, render, plan_response_budget
+from ghost_evidence import evidence_view, render_evidence, literal
 
 
 class GhostSourceTest(unittest.TestCase):
@@ -165,4 +168,106 @@ class GhostSourceTest(unittest.TestCase):
         self.assertEqual([m['packet']['id'] for m in switched['matches']],['blumkin'])
 
 
-if __name__=='__main__':unittest.main()
+
+class BriefFormsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.profile,cls.collection,cls.ledger=build(source_plan=Path('config/ghost_source_plan_v3.json'))
+        cls.cards={c['id']:c for c in cls.ledger['claims']}
+
+    def test_brief_scope_retains_method_condition_and_one_sentence_is_real(self):
+        for question,sentence_limit in [('Give the dated ILO finding and its implementation limits in two sentences.',2),('Give only the ILO evidence limit in one sentence.',1)]:
+            calls=[];bot=GhostChat(self.profile,self.collection,self.ledger)
+            def generate(messages):
+                calls.append(messages);data=json.loads(messages[1]['content'])
+                if len(calls)==1:out={'answer_mode':'facts','detail':'brief','claim_ids':['ilo_exposure_estimate','ilo_adoption_limit','ilo_transformation_assessment']}
+                else:out={'verdicts':[{'id':s['id'],'reason':'Synthetic compact-render fixture, not semantic gold',**{k:True for k in CHECKS}} for s in data['candidate_segments']]}
+                return {'response':json.dumps(out),'finish_reason':'stop'}
+            result=bot.answer(question,generate)
+            with self.subTest(sentences=sentence_limit):
+                self.assertEqual([s['stage'] for s in result['stages']],['select','check'])
+                self.assertIn('20 May 2025',result['response'])
+                self.assertIn('not observed job losses',result['response'])
+                self.assertEqual(result['response_budget']['displayed_sentences_estimate'],sentence_limit)
+                self.assertFalse(result['response_budget']['over_sentence_target'])
+                self.assertFalse(result['response_budget']['over_target'])
+                if sentence_limit==2:
+                    self.assertIn('upper threshold',result['response']);self.assertIn('if GenAI were fully implemented',result['response'])
+                    self.assertEqual(result['state_after']['accepted_claim_ids'],['ilo_exposure_estimate','ilo_adoption_limit'])
+                else:self.assertEqual(result['state_after']['accepted_claim_ids'],['ilo_exposure_estimate'])
+                self.assertNotIn('_fact_form',result['state_after'])
+
+    def test_tampered_brief_forms_or_changed_source_require_new_review(self):
+        old=json.loads((ROOT/'evaluation/ghost_chat_v2/claims.json').read_text())
+        self.assertEqual(self.collection,json.loads((ROOT/'evaluation/ghost_chat_v2/collection.json').read_text()))
+        by_id={c['id']:c for c in old['claims']}
+        for c in self.ledger['claims']:
+            self.assertTrue(all(c[k]==v for k,v in by_id[c['id']].items()))
+        self.assertEqual(sum('brief_statement' in c for c in self.ledger['claims']),4)
+        changed=copy.deepcopy(self.ledger);next(c for c in changed['claims'] if c['id']=='ilo_exposure_estimate')['brief_statement']='The study proves actual losses.'
+        with self.assertRaises(EvidenceError):GhostChat(self.profile,self.collection,changed)
+        collection=copy.deepcopy(self.collection);ledger=copy.deepcopy(self.ledger)
+        next(p for p in collection['packets'] if p['id']=='ilo_genai_2025')['blocks'][1]['text']+=' Added context requiring review.'
+        collection['packets_sha256']=fingerprint(collection['packets']);ledger['collection_sha256']=collection['packets_sha256']
+        with self.assertRaises(EvidenceError):GhostChat(self.profile,collection,ledger)
+
+    def test_model_cannot_rewrite_forms_and_exact_quotes_keep_original_anchors(self):
+        selected={'ilo_exposure_estimate':self.cards['ilo_exposure_estimate']}
+        segment={'id':'s1','kind':'fact','claim_ids':list(selected),'form':'brief','text':'Invented 2026 measured outcome.'}
+        validated=validate_segments({'segments':[segment]},selected)
+        self.assertEqual(validated[0]['text'],selected['ilo_exposure_estimate']['brief_statement'])
+        text,_,_=render(validated,{'s1'},selected)
+        self.assertNotIn('Invented',text)
+        with self.assertRaises(EvidenceError):validate_segments({'segments':[{**segment,'form':'unknown'}]},selected)
+        quote={'id':'s1','kind':'quote','quote':{'claim_id':'ilo_exposure_estimate','anchor_index':0}}
+        validated=validate_segments({'segments':[quote]},selected)
+        text,_,_=render(validated,{'s1'},selected)
+        self.assertIn(selected['ilo_exposure_estimate']['anchors'][0]['text'],text)
+        ids,text,budget=plan_response_budget('Explain the source finding.',selected,{'_answer_mode':'facts','_detail':'normal'})
+        self.assertIn(selected['ilo_exposure_estimate']['statement'],text)
+        self.assertNotIn('fact_form',budget)
+
+
+class GhostEvidenceTest(unittest.TestCase):
+    def setUp(self):self.bot=load_active()
+
+    def test_original_context_roles_and_certainty_retained_without_inference_or_memory(self):
+        state=initial_state(self.bot.collection,self.bot.ledger);state['turns']=3;state['active_packet_ids']=['hearing']
+        original=copy.deepcopy(state)
+        view=evidence_view(self.bot,packet_ids=['hearing','ilo_genai_2025'],state=state)
+        self.assertEqual(state,original);self.assertEqual(view['state_before'],view['state_after'])
+        self.assertEqual(view['source_packets'],[next(p for p in self.bot.collection['packets'] if p['id']==pid) for pid in ['hearing','ilo_genai_2025']])
+        self.assertEqual(view['model_calls'],0);self.assertIsNone(view['generated_answer']);self.assertFalse(view['semantic_verification'])
+        output=render_evidence(view)
+        for packet in view['source_packets']:
+            for block in packet['blocks']:
+                self.assertIn(block['text'],output);self.assertIn(block['speaker'],output)
+        self.assertIn('1897, I should have said',output);self.assertIn('potential exposure',output)
+        view['source_packets'][0]['blocks'][0]['text']='mutated copy'
+        self.assertNotEqual(next(p for p in self.bot.collection['packets'] if p['id']=='hearing')['blocks'][0]['text'],'mutated copy')
+
+    def test_retrieval_candidates_are_not_asserted_to_answer_question(self):
+        view=evidence_view(self.bot,'What does Bessedovsky prove about an unnamed informant?')
+        self.assertIn('bessedovsky',view['retrieval']['packet_ids'])
+        self.assertIn('not a generated answer',view['notice']);self.assertFalse(view['semantic_verification'])
+        for ids in [[],['unknown'],['hearing','hearing'],['hearing','eastman','blumkin'],[True]]:
+            with self.subTest(ids=ids),self.assertRaises(EvidenceError):evidence_view(self.bot,packet_ids=ids)
+        with self.assertRaises(EvidenceError):evidence_view(self.bot)
+
+    def test_literal_source_markup_cannot_close_display_fence(self):
+        text='source\n~~~\n<script>untrusted source text</script>\n~~~~~'
+        result=literal(text);fence=result.splitlines()[0][:-4]
+        self.assertEqual(fence,'~~~~~~');self.assertEqual(result.splitlines()[-1],fence)
+        self.assertIn(text,result)
+
+    def test_cli_source_inspection_requires_no_endpoint_and_keeps_json_clean(self):
+        out=subprocess.run([sys.executable,'scripts/ghost_chat.py','--evidence-only','--source-id','hearing','--source-format','json'],cwd=ROOT,capture_output=True,text=True)
+        self.assertEqual(out.returncode,0,out.stderr)
+        view=json.loads(out.stdout);self.assertEqual(view['model_calls'],0)
+        self.assertEqual([p['id'] for p in view['source_packets']],['hearing'])
+        out=subprocess.run([sys.executable,'scripts/ghost_chat.py','--source-id','hearing'],cwd=ROOT,capture_output=True,text=True)
+        self.assertNotEqual(out.returncode,0);self.assertIn('requires --evidence-only',out.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

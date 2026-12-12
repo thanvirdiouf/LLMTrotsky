@@ -1,7 +1,26 @@
 # Research archive
 
-The working tree contains the current app, source pipeline, transfer design,
-and tools for the recent conversation experiments. The complete pre-cleanup
+## Conversation research and earlier training tools
+
+Commit `e50dc8710d5837f11c2bfd3e3e8f534aa0cdce15` preserves the complete
+handoff, 27B probes, conversation designs through v18, builders, selectors,
+source reading experiments, teacher generation, seed and pilot tools and tests.
+Prefix an old Python command with `scripts/research.py` from the project root.
+
+```sh
+git show e50dc87:PROJECT_HANDOFF.md
+git ls-tree -r --name-only e50dc87 scripts config
+python3 scripts/research.py -m unittest discover -s tests
+```
+
+The runner needs the Git history and tar. It extracts pinned code into a temporary
+directory and links local data, environments and private configuration. Writes
+through those links persist. Use absolute paths for other outputs. For edits,
+extract a separate copy with `git archive e50dc87 | tar -x -C EMPTY_DIRECTORY`.
+
+## Earlier archive
+
+The complete pre-cleanup
 code, documentation, configurations, and tests are preserved at Git commit
 `8f99d91cd0e33ba7201bfd6fbe2a87d6c2c54552`.
 
@@ -56,7 +75,7 @@ preserve that state.
 With the local tokenizer environment and the saved artifacts, verify saved50:
 
 ```sh
-.venv-tokenizer/bin/python scripts/verify_review_chat.py \
+.venv-tokenizer/bin/python scripts/research.py scripts/verify_review_chat.py \
   --version ghost_review_chat_v6 \
   --tokenizer evaluation/ghost_review_chat_v6/tokenizer_assets
 ```

@@ -4,12 +4,23 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
 from review_chat_server import Workbench
 from grounded_chat import fingerprint
-from build_ghost_candidate_probe import enc,sha
-import test_ghost_reviewed_ledger as fixtures
+from hashlib import sha256
+from unittest.mock import Mock
+from remote_model import chat_endpoint,call_chat
+from test_review_chat import source_fixture
+
+
+def enc(value):
+    return json.dumps(value).encode()
+
+
+def sha(raw):
+    return sha256(raw).hexdigest()
+
 
 class WorkbenchTests(unittest.TestCase):
     def setup_workbench(self,root):
-        collection,ledger,_=fixtures.ReviewedLedgerTests().fixture();collection['reference_date']='2026-10-26'
+        collection,ledger=source_fixture();collection['reference_date']='2026-10-26'
         collection['packets'][0]['title']='solar wage control stellar union';collection['packets_sha256']=fingerprint(collection['packets']);ledger['collection_sha256']=collection['packets_sha256']
         snapshot=root/'snapshot';snapshot.mkdir()
         for name,value in [('profile.json',{'system_prompt':'A fictional persona.'}),('collection.json',collection),('ledger.json',ledger),('build_manifest.json',{'ledger_fingerprint':fingerprint(ledger)})]:
@@ -68,4 +79,27 @@ class WorkbenchTests(unittest.TestCase):
             self.assertNotIn('TEST_ONLY_KEY',json.dumps(first)+json.dumps(second))
             self.assertEqual(second['reply']['memory_updates'],[])
 
-if __name__=='__main__':unittest.main()
+
+class RemoteModelTests(unittest.TestCase):
+    def test_endpoint_and_redirect_handling(self):
+        self.assertEqual(chat_endpoint("https://server.example/v1/"), "https://server.example/v1/chat/completions")
+        for url in ["file:///tmp/x", "https://name:password@server.example/v1", "https://server.example/v1?key=value"]:
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                chat_endpoint(url)
+        session = Mock()
+        session.post.return_value.status_code = 302
+        with self.assertRaises(ValueError):
+            call_chat(session, "https://server.example/v1", {}, "")
+        self.assertFalse(session.post.call_args.kwargs["allow_redirects"])
+
+    def test_response_parsing_does_not_export_reasoning(self):
+        session = Mock()
+        response = session.post.return_value
+        response.status_code = 200
+        response.json.return_value = {"choices": [{"message": {"content": "Answer", "reasoning_content": "Internal trace"}, "finish_reason": "stop"}], "usage": {"completion_tokens": 4}}
+        content, finish, usage = call_chat(session, "https://server.example/v1", {}, "")
+        self.assertEqual((content, finish, usage), ("Answer", "stop", {"completion_tokens": 4}))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -27,51 +27,10 @@ def load_snapshot(directory):
     return profile, collection, ledger
 
 
-TRANSFER_GUIDANCE = (
-    "Address each distinct request in the current question. Keep each speaker's "
-    "statement and its scope separate. Personal acquaintance with some facts "
-    "establishes familiarity, not verification of those facts or of the rest of "
-    "an account. Preserve any stated limits on checking the evidence. In a "
-    "hypothetical calculation, keep the exact result and say what it measures."
-)
-
-
-SELECTION_POLICY = (
-    "Select reviewed summaries that jointly answer the distinct requests in the question. "
-    "Use the source passages to interpret the summaries. A summary must directly support "
-    "an answer, including any relevant limits on the evidence. Omit unrelated summaries. "
-    "If no reviewed summary addresses the question, select none. "
-    'Return only JSON with a claim_ids array, such as {"claim_ids":[]}.'
-)
-
-
-RECORD_DECISION_POLICY = (
-    "Make an include-or-exclude decision for every reviewed summary, in the order shown. "
-    "Include a summary when it directly supports any requested part of the question or "
-    "states an evidence limit the question asks about. Check every requested part, "
-    "including later clauses. Exclude summaries about adjacent topics and claims that "
-    "repeat another selected summary without helping answer the question. Use the "
-    "passage to distinguish a reported statement from a verified event. Return only "
-    'a JSON object such as {"include":"010"}. Use exactly one digit per summary, '
-    "with 1 for include and 0 for exclude."
-)
-
-CHALLENGE_SELECTION_POLICY = (
-    "Select at most two reviewed summary IDs that directly answer the final request. The summaries "
-    "will be displayed verbatim, so choose the most specific evidence and omit redundant or unrelated "
-    "summaries. Keep hypotheses, predictions and limits on verification intact. "
-    "Use the earlier reply only to resolve references. When the user challenges a claim from that reply, "
-    "choose correct if reviewed evidence contradicts the earlier claim, or stand_by if reviewed "
-    "evidence supports it and rebuts the proposed correction. Choose answer in other cases, including "
-    "a new topic or no applicable reviewed evidence. Do not select records about a topic the user has left. "
-    'Return only JSON with stance and claim_ids, for example {"stance":"answer","claim_ids":[]}.'
-)
-
-
 def prepare_turn(profile, collection, ledger, state, question, *, tokenizer=None,
                  reflection_allowed=True, today='2026-10-28', input_limit=5120,
-                 retrieval_policy='current', include_summary_ids=True, transfer_guidance=False, select_records=False, record_decisions=False, supply_scope=False, prior_questions=(), source_limit=2,
-                 reconsider_prior_reply=False, challenge_selection=False, prior_citations=()):
+                 retrieval_policy='current', include_summary_ids=True, supply_scope=False,
+                 prior_questions=(), source_limit=2, prior_citations=()):
     if type(reflection_allowed) is not bool:
         raise EvidenceError('Explicit reflection setting required')
     inventory = [p['id'] for p in collection['packets']]
@@ -124,25 +83,14 @@ def prepare_turn(profile, collection, ledger, state, question, *, tokenizer=None
     persona = profile.get('system_prompt', profile.get('persona_prompt', collection.get('persona_prompt', '')))
     if not persona:
         raise EvidenceError('Fictional persona instruction missing')
-    policy = RECORD_DECISION_POLICY if record_decisions else SELECTION_POLICY if select_records else POLICY
-    if challenge_selection:
-        policy = CHALLENGE_SELECTION_POLICY
-    base_system = persona+'\n\n'+policy+'\nCurrent review date: '+today+'. There is no 1940 knowledge cutoff.'
-    if transfer_guidance:
-        base_system += '\n' + TRANSFER_GUIDANCE
-    if reconsider_prior_reply:
-        base_system += (
-            '\nFor this follow-up, address what the user is asking about your earlier reply. '
-            'Check the reopened passage before agreeing with a correction or defending the reply. '
-            'Acknowledge any earlier error directly. Explain what the passage supports and where it stops.'
-        )
+    base_system = persona+'\n\n'+POLICY+'\nCurrent review date: '+today+'. There is no 1940 knowledge cutoff.'
     base_system += '\nRequested depth: '+request.detail+'.'
     if prior_questions:
         base_system += (
             '\nEarlier user questions for resolving references. They provide context, not evidence: '
             + json.dumps(prior_questions, ensure_ascii=False)
         )
-    if not reflection_allowed and not select_records:
+    if not reflection_allowed:
         base_system += '\nSource-only mode: fictional_reflection must be an empty string.'
     # One real current user message. Documentary packets remain separate data;
     # no generated target, implicit old question or model intent selector exists.

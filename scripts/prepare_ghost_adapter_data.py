@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import zipfile
 
-from build_seed_dataset import read_rows, validate_source_record
 from fresh_holdout_guard import load_fresh_holdout_guard
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +28,57 @@ REVISIONS = {
     'v2_new_fifth_chrono': ('What was your January 1938 objection to the CNT leaders taking government posts?',
         'I asked how leaders who proclaimed stateless communism could take office as ministers in a bourgeois state. I disputed the idea that invoking exceptional circumstances settled the question of principle. That was my criticism in January 1938.'),
 }
+
+
+def read_rows(path):
+    with path.open() as stream:
+        return [json.loads(line) for line in stream]
+
+
+def date_evidence(doc, cutoff):
+    interval = doc.get("composition_date_interval")
+    basis = "explicit_composition_metadata"
+    kinds = {item["kind"] for item in doc.get("composition_date_evidence", [])}
+    if kinds - {"explicit_composition_metadata"}:
+        basis = "explicit_composition_metadata_and_source_dateline" if "explicit_composition_metadata" in kinds else "explicit_source_dateline"
+    if interval is None and re.search(r"/1937/dewey/session\d+\.htm$", doc["url"]):
+        hints = doc.get("heading_date_hints", [])
+        if hints:
+            interval = hints[0]["interval"]
+            basis = "explicit_hearing_session_dateline"
+    if interval is None or interval["latest"] > cutoff:
+        raise ValueError(f"Source does not have verified pre-cutoff date evidence: {doc['url']}")
+    return {"basis": basis, "interval": interval}
+
+
+def source_blocks(doc, ids):
+    if not isinstance(ids, list) or not ids or any(type(i) is not int for i in ids) or ids != sorted(set(ids)):
+        raise ValueError("Source blocks must be a nonempty, ordered list of unique integer IDs")
+    by_id = {b["block_id"]: b for b in doc["blocks"]}
+    if any(i not in by_id for i in ids):
+        raise ValueError("Source selection contains an unknown block ID")
+    selected = [by_id[i] for i in ids]
+    if any(b["role"] not in {"body_candidate", "heading"} for b in selected):
+        raise ValueError(f"Reviewed selection touches excluded editorial/note/metadata blocks: {doc['url']}")
+    return selected
+
+
+def validate_source_record(item, doc, catalog_entry, cutoff):
+    """Bind a reviewed record to authoritative extraction, not its own checksum."""
+    for field, expected in [("source_document_id", doc["document_id"]), ("source_url", doc["url"]),
+                            ("source_sha256", doc["source_sha256"]),
+                            ("source_family_id", catalog_entry["source_family_id"])]:
+        if item.get(field) != expected:
+            raise ValueError("Reviewed source provenance mismatch: " + field)
+    if catalog_entry["source_sha256"] != doc["source_sha256"]:
+        raise ValueError("Catalog source checksum is stale")
+    evidence = "\n\n".join(b["text"] for b in source_blocks(doc, item["source_block_ids"]))
+    if item.get("source_evidence") != evidence:
+        raise ValueError("Reviewed evidence differs from cached source blocks")
+    if hashlib.sha256(evidence.encode()).hexdigest() != item.get("evidence_sha256"):
+        raise ValueError("Reviewed evidence checksum mismatch")
+    if item.get("source_date_evidence") != date_evidence(doc, cutoff):
+        raise ValueError("Reviewed date evidence differs from the authoritative source")
 
 
 def sha(data):

@@ -1,7 +1,5 @@
 """Opt-in lexical conversation retrieval; prior human questions are hints, not facts."""
 from collections import Counter
-import json
-import math
 import re
 from grounded_chat import Retriever, terms
 
@@ -52,26 +50,6 @@ class ConversationRetriever(Retriever):
             contributions.append({'distance': distance, 'weight': weight, 'terms': words})
             for word in words:
                 query[word] += weight
-        ranked = []
-        for packet, counts, length in zip(self.packets, self.counts, self.lengths):
-            matched = sorted(set(query) & set(counts)); score = 0.
-            for word in matched:
-                tf = counts[word]
-                idf = math.log(1+(len(self.packets)-self.df[word]+.5)/(self.df[word]+.5))
-                score += query[word]*idf*tf*2.2/(tf+1.2*(.25+.75*length/self.average))
-            if score >= 1.:
-                ranked.append((score, packet['id'], matched, packet))
-        ranked.sort(key=lambda row: (-row[0], row[1]))
-        selected = []; omitted = []; used = 0
-        for score, pid, matched, packet in ranked[:top_k]:
-            size = len(json.dumps(packet, ensure_ascii=False))
-            if used+size > max_chars:
-                omitted.append(pid)
-                continue
-            selected.append({'packet': packet, 'score': round(score, 6), 'matched_terms': matched})
-            used += size
-        return {'query_terms': dict(sorted(query.items())), 'current_query_terms': current,
-                'context_contributions': contributions, 'explicit_topic_reset': bool(RESET.search(question)),
-                'method': POLICY, 'matches': selected, 'budget_omitted': omitted, 'top_k': top_k,
-                'status': 'candidates_require_interpretation' if selected else 'insufficient_evidence',
-                'collection_sha256': self.collection['packets_sha256']}
+        return {**self.rank(query, top_k, max_chars), 'method': POLICY,
+                'current_query_terms': current, 'context_contributions': contributions,
+                'explicit_topic_reset': bool(RESET.search(question))}

@@ -27,37 +27,34 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   invented a 110–10 vote and a second procedure. With text it correctly
   withheld the count and explained publication. See local
   `evaluation/runs/ghost_9b_premise_check_v1/SOURCE_REVIEW.json`.
-
 - Standalone dialogue v1 (private saved 1) verified 10/10 completed replies.
   Agent review gave 2 full, 7 partial and 1 missing turn checks. Dispatch
   repeated turn 3 verbatim instead of addressing the sister. Novel rejected
   false attribution without identifying generated lines. No confident inventions.
   See local `evaluation/runs/ghost_9b_dialogue_v1/SOURCE_REVIEW.json`.
+- Private sustained adapter v1 verified 553 updates, 27,639 supervised
+  tokens, 496 tensors and ten completed replies. It added 21 five-turn chats
+  across nine works to expanded. Calibration remains separate. Data, notes
+  and key in `datasets/ghost_9b_sustained_v1/`. Experimental zip in
+  `delivery/trotsky-qwen3.5-9b-ghost-sustained.zip`. Local inference untested.
+- Library standalone review with adapter labels concealed until grading
+  found five partial turns for expanded and three missing then two partial
+  for sustained. Neither fabricated a speech. Sustained repeated its closing
+  sentence despite a new constraint and neither protected small publishers.
+  Keep expanded. One agent-reviewed conversation cannot isolate effects of
+  changed data, order or step count. See the run's local SOURCE_REVIEW.json.
 
 ## Pending work
 
-Private Kaggle `thanvirdiouf/trotsky-9b-sustained-adapter/1` running as of
-00:17 IST on 14 December. Never resubmit. Estimate 00:47–01:07 IST based on
-the earlier 532-step run plus longer examples, setup and queue variance.
-Two-hour execution cap. On completion run
-`.venv-tokenizer/bin/python scripts/adapter_workflow.py collect-training sustained`.
-Review the full turns, including identical replies omitted from the diff.
-In the raw output `prior` is the expanded reference and `expanded` the new
-candidate. Keep the key hidden while grading. Diagnose failures before retries.
-
-Sustained v1 adds 21 agent-authored five-turn conversations from nine works
-to the unchanged 532 expanded rows. The separate 18 calibration examples
-remain untrained. All 553 rows fit (591 tokens maximum), with 27,639 supervised
-tokens. Source blocks and holdout families checked. Local freeze and source
-notes live in `datasets/ghost_9b_sustained_v1/`. Private data-only export in
-`delivery/ghost-9b-sustained-dialogues-v1.zip`.
-
-The frozen library scenario compares expanded and a fresh rank-8 LoRA
-under the original prompt, five standalone turns each. Score A/B before
-opening the key. Use the local rubric and report repetitions, unsupported
-attribution, voice and later-turn coverage. This small comparison changes
-data, update count and shuffle order. Require broader tests before promotion.
-Keep release works reserved.
+Private `thanvirdiouf/trotsky-9b-dev-d1ef863d1aa64293/1` submitted 01:00 IST
+14 December. Do not resubmit. Estimate 01:10–01:20 IST allowing for setup,
+queue and two adapter loads for ten replies. One-hour cap. On completion use
+`.venv-tokenizer/bin/python training/ghost_9b_v1/books_passage.py collect d1ef863d1aa64293 --version 1`.
+The wrapper binds the isolated benchmark. Review both full transcripts under
+`evaluation/ghost_9b_books_passage_v1/` against unchanged library criteria.
+Only a familiar 1923 excerpt on forming party opinion was added. Distinguish
+useful analogy from false historical attribution. This diagnoses evidence
+use, not standalone readiness. Preserve release works and avoid promotion.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

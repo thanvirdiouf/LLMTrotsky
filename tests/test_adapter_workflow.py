@@ -45,6 +45,40 @@ class ReviewTests(unittest.TestCase):
             wf.batches([dict(id='bad',questions=['?'],points=[])])
 
 
+class DialogueReplayTests(unittest.TestCase):
+    def test_five_turn_history_and_stop_boundary(self):
+        try:
+            from verify_ghost_adapter_run import verify_turns
+        except ModuleNotFoundError as exc:
+            if exc.name not in ('numpy', 'safetensors'):
+                raise
+            self.skipTest('Requires the tokenizer environment')
+        tokenizer = unittest.mock.Mock()
+        tokenizer.apply_chat_template.side_effect = lambda chat, **kw: list(json.dumps(chat).encode())
+        questions = list('abcde')
+        requests = [dict(system='persona', questions=questions)]
+        chat = [dict(role='system', content='persona')]
+        turns = {}
+        for n, question in enumerate(questions, 1):
+            chat.append(dict(role='user', content=question))
+            turns[0,n] = dict(prompt_sha256=token_digest(prompt_tokens(tokenizer, chat)),
+                              finished=True, private_channel=False, tokens=2, text=str(n))
+            chat.append(dict(role='assistant', content=str(n)))
+        verify_turns(requests, turns, tokenizer)
+        with self.assertRaises(AssertionError):
+            verify_turns(requests, {**turns, (0,6): turns[0,5]}, tokenizer)
+        with self.assertRaises(AssertionError):
+            verify_turns(requests, {**turns, (0,3): dict(turns[0,3], text='changed')}, tokenizer)
+        del turns[0,5]
+        with self.assertRaises(AssertionError):
+            verify_turns(requests, turns, tokenizer)
+        turns[0,4].update(finished=False, tokens=256)
+        verify_turns(requests, turns, tokenizer)
+        turns[0,3].update(private_channel=True, text='')
+        with self.assertRaises(AssertionError):
+            verify_turns(requests, turns, tokenizer)
+
+
 class CollectionTests(unittest.TestCase):
     def test_offline_round_trip(self):
         try:

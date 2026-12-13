@@ -24,6 +24,7 @@ MODEL_FILES = ('adapter_config.json', 'adapter_model.safetensors', 'tokenizer_co
                'tokenizer.json', 'chat_template.jinja')
 OWNER = 'thanvirdiouf'
 MODELS = {
+    'sustained': ('ghost_9b_sustained_v1', 'ghost_sustained', 'trotsky-9b-sustained-adapter/1'),
     'expanded': ('ghost_9b_expanded_v1', 'ghost_9b_result', 'trotsky-9b-expanded-adapter/1'),
     'targeted': ('ghost_9b_targeted_v1', 'ghost_targeted', 'trotsky-9b-targeted-adapter/1'),
 }
@@ -347,19 +348,24 @@ def training_report(name):
     root = ROOT/'evaluation/runs'/local
     output = artifact(name)
     root.mkdir(exist_ok=True, parents=True)
-    targeted = name == 'targeted'
+    options = dict(targeted=name == 'targeted', sustained=name == 'sustained')
     if output.exists():
-        verify_training(output, targeted=targeted)
+        verify_training(output, **options)
     else:
         with tempfile.TemporaryDirectory(dir=root) as temp:
             download(f'{OWNER}/{remote}', Path(temp), f'^{subdir}/.*$')
             received = Path(temp)/subdir
-            verify_training(received, targeted=targeted)
+            verify_training(received, **options)
             output.parent.mkdir(exist_ok=True)
             if not output.exists():
                 received.rename(output)
-            verify_training(output, targeted=targeted)
-    if targeted:
+            verify_training(output, **options)
+    if name == 'sustained':
+        data = ROOT/'datasets'/local
+        cases = read(data/'rubric.json')
+        key = read(data/'condition_key.json')
+        labels = ('A','B')
+    elif name == 'targeted':
         # Assign A/B per conversation using the pre-run key. Preserve this order on follow-ups.
         rubric = read(ROOT/'evaluation/fresh_holdout_ghost_targeted_v1/rubric.json')
         key = read(ROOT/'datasets/ghost_9b_targeted_v1/condition_key.json')

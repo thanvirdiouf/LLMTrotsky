@@ -36,19 +36,19 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
 
 ## Pending work
 
-Expanded has 425 one-turn and 107 two-turn examples. Next prepare distinct
-source-traceable four-to-five-turn dialogues targeting changed constraints,
-personal objections, specific follow-ups and creative attribution. Keep both
-test scenarios out of training. Compare against expanded on frozen fresh chats.
+Sustained v1 adds 21 agent-authored five-turn conversations from nine works
+to the unchanged 532 expanded rows. The separate 18 calibration examples
+remain untrained. All 553 rows fit (591 tokens maximum), with 27,639 supervised
+tokens. Source blocks and holdout families checked. Local freeze and source
+notes live in `datasets/ghost_9b_sustained_v1/`. Private data-only export in
+`delivery/ghost-9b-sustained-dialogues-v1.zip`.
 
-Local `datasets/ghost_9b_calibration_v1/` adds six triples to the unchanged
-532 rows. Each pairs a missing-detail question with and without text and
-adds a true or false premise control. All 550 rows fit 1,024 tokens with
-25,090 supervised tokens. Source blocks, holdout families and exact question
-overlap with development and premise checks were checked. Agent-authored,
-untrained. Freeze a fresh comparison before training. Compare invented
-specifics, useful partial answers and unnecessary refusals against expanded.
-Keep both release works reserved.
+The frozen library scenario compares expanded and a fresh rank-8 LoRA
+under the original prompt, five standalone turns each. Score A/B before
+opening the key. Use the local rubric and report repetitions, unsupported
+attribution, voice and later-turn coverage. This small comparison changes
+data, update count and shuffle order. Require broader tests before promotion.
+Keep release works reserved.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -76,6 +76,15 @@ system prompt, model assets, runtime code and pinned notebook environment.
 A new candidate instruction can therefore reuse the baseline. Private
 checkpoints, notebooks, answers, rubrics and grades stay in the workspace.
 
+## Inspect adapter weights
+
+Run `.venv-tokenizer/bin/python scripts/adapter_geometry.py` with all five
+private adapter archives in `delivery/`. The JSON output compares each
+effective LoRA update (alpha/rank times B times A) against expanded, by
+projection, layer and network block. RMS normalizes by entry count. Cosine
+measures alignment. Neither estimates importance to conversation or the
+percentage change from base weights. The base model is never loaded.
+
 ## Develop
 
 ```sh

@@ -50,20 +50,25 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   of its modern proposal to the historical text. Agent review under
   `evaluation/ghost_9b_books_passage_v1/plans/d1ef863d1aa64293/`.
 
+- Strength v1 saved 1 verified full and half expanded scale on 248 projections
+  and ten completed podcast replies. Agent grades before unmasking gave full
+  strength two partial and three missing, including identical turns 4–5.
+  Half scored two full, two partial, one missing. It preserved attribution
+  but dismissed rent and assumed surplus cash. See local
+  `evaluation/runs/ghost_9b_strength_v1/SOURCE_REVIEW.json`.
+- Five delivered adapters analyzed in `evaluation/ghost_9b_geometry_v1/`.
+  Targeted and sustained update cosines to expanded were 0.838 and 0.533.
+  Expanded layer 25 had the highest RMS but only 4.06% of squared norm.
+  No single causal layer identified. Pause training for reversible edits.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-strength-v1/1` submitted 01:19 IST 14 December.
-Never resubmit. Estimated 01:27–01:35 IST based on prior ten-turn comparison,
-one model load, setup and queue variability. One-hour cap. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_strength.py collect`
-on completion. This checks saved version 1, prompts and 248 layer scales.
-Compare full vs half expanded LoRA strength on one fresh five-turn podcast
-scenario. No training or weight edits. Test whether reducing adapter influence
-helps with repetitive replies without losing voice or completion. Grade
-`evaluation/runs/ghost_9b_strength_v1/review.json` against
-`evaluation/ghost_9b_strength_v1/rubric.json` before revealing the local key.
-Advance only for later-turn improvement without new integrity or completion
-failures. Preserve release works and the original reference.
+Compare matched changes to half-strength expanded in zero-based layers
+0–7 versus 24–31. These equal-size quarters carry 22.56% and 28.27% of
+squared update norm. Multiply their B matrices by 1.0 or 0.94666652
+respectively, all others by 0.5. Both restore the same Frobenius distance
+from half. Controls used runtime scaling, so small precision differences are
+possible. Reuse the podcast for diagnosis only. No promotion or training.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

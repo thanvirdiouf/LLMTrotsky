@@ -55,6 +55,19 @@ condition. Present the analysis as a modern extrapolation.
    separately. Repeat with passages to diagnose failures. Report confident
    inventions and needless refusals. Label agent review as such.
 
+## Weight-space experiments before further training
+
+Pause training while investigating the existing adapters. Measure the effective
+LoRA updates, compare global strength first, then test reversible edits to
+selected layers. Keep the pinned base and original adapters unchanged. Freeze
+the edit, controls, prompts and scoring rules before inference. Check the
+applied changes and restoration. Treat weight magnitude as a clue only.
+
+Track repetition, instruction following, voice, empathy and false attribution.
+Confirm promising changes on fresh standalone dialogues before packaging.
+Document what the experiments resolved and why another training run would
+be necessary before resuming training.
+
 ## Keep working without waiting on Kaggle
 
 - Continue through authorized milestones until the local deliverable meets

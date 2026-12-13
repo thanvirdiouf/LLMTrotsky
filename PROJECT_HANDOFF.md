@@ -28,18 +28,18 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   withheld the count and explained publication. See local
   `evaluation/runs/ghost_9b_premise_check_v1/SOURCE_REVIEW.json`.
 
+- Standalone dialogue v1 (private saved 1) verified 10/10 completed replies.
+  Agent review gave 2 full, 7 partial and 1 missing turn checks. Dispatch
+  repeated turn 3 verbatim instead of addressing the sister. Novel rejected
+  false attribution without identifying generated lines. No confident inventions.
+  See local `evaluation/runs/ghost_9b_dialogue_v1/SOURCE_REVIEW.json`.
+
 ## Pending work
 
-**Standalone dialogue first.** Expanded has 425 one-turn and 107 two-turn
-examples. Calibration adds only single turns. Private Kaggle
-`thanvirdiouf/trotsky-9b-dialogue-v1/1` was confirmed running on 13 December
-(1 h cap, inference only). Do not resubmit. Two five-turn chats test changed
-assumptions, disagreement, creative voice and attribution without passages.
-Collect saved version 1 once into `evaluation/runs/ghost_9b_dialogue_v1/download/`.
-Check `dev_result/plan.txt` and hashes against `evaluation/ghost_9b_dialogue_v1/protocol.json`.
-Replay with `scripts/evaluate_ghost_source_pair.py` using the frozen input,
-hashed result directory and expanded adapter tokenizer. Grade against the
-local rubric before deciding on new training. Keep test scenarios out of training.
+Expanded has 425 one-turn and 107 two-turn examples. Next prepare distinct
+source-traceable four-to-five-turn dialogues targeting changed constraints,
+personal objections, specific follow-ups and creative attribution. Keep both
+test scenarios out of training. Compare against expanded on frozen fresh chats.
 
 Local `datasets/ghost_9b_calibration_v1/` adds six triples to the unchanged
 532 rows. Each pairs a missing-detail question with and without text and

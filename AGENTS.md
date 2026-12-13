@@ -55,6 +55,27 @@ condition. Present the analysis as a modern extrapolation.
    separately. Repeat with passages to diagnose failures. Report confident
    inventions and needless refusals. Label agent review as such.
 
+## Keep working without waiting on Kaggle
+
+- Continue through authorized milestones until the local deliverable meets
+  the release checks below. Verify results, choose the next useful step and
+  act on it without waiting for the user to say “continue”. Respect pauses,
+  cancellations and scope limits. If blocked, state the exact decision needed.
+- For each Kaggle run, record the notebook, saved version and next action in
+  the handoff. Estimate completion from comparable runs, workload, setup and
+  queue time. Give a time range with timezone. A timeout is only an upper
+  bound on execution, not an estimate.
+- When waiting on Kaggle, schedule or update one reminder in this chat near
+  the expected finish. Include the saved version, verification steps and stop
+  conditions. Confirm scheduling, then end the turn. Never stay active to
+  wait, sleep, stream logs or repeatedly poll. If scheduling fails, report
+  that and give the next check time.
+- On wake, read the latest handoff and check status once. If still pending,
+  revise the estimate, reschedule and stop. If finished, retire the reminder,
+  verify the exact outputs or diagnose failure, and resume useful work.
+  Cancel stale reminders on pause, cancellation or completion. Keep updates
+  short and avoid repeating unchanged status.
+
 ## Delivery and safeguards
 
 - Check that the packaged artifact loads locally and answers a multi-turn

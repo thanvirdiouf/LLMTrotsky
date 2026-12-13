@@ -63,6 +63,16 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
 
 ## Pending work
 
+Private `thanvirdiouf/trotsky-9b-region-v1/1` submitted 01:28 IST 14 December.
+Never resubmit. Estimate 01:33–01:40 IST based on strength v1, with allowance
+for queue, setup and edit checks. Execution cap one hour. On completion use
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_region.py collect`.
+Verify all edit and restoration hashes plus receipt and prompt replay.
+Score `evaluation/runs/ghost_9b_region_v1/review.json` against
+`evaluation/ghost_9b_region_v1/rubric.json` before opening the condition key.
+If neither improves later coverage over half without new integrity or
+completion failures, test half on fresh standalone cases.
+
 Compare matched changes to half-strength expanded in zero-based layers
 0–7 versus 24–31. These equal-size quarters carry 22.56% and 28.27% of
 squared update norm. Multiply their B matrices by 1.0 or 0.94666652

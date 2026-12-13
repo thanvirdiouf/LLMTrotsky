@@ -43,18 +43,27 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   sentence despite a new constraint and neither protected small publishers.
   Keep expanded. One agent-reviewed conversation cannot isolate effects of
   changed data, order or step count. See the run's local SOURCE_REVIEW.json.
+- Library passage v1 (d1ef863d1aa64293/1) verified all ten replies. With a
+  familiar 1923 passage both addressed nomination power, neither protected
+  small publishers. Expanded scored one full and four partial. Sustained
+  scored one full, one partial and three missing, including false attribution
+  of its modern proposal to the historical text. Agent review under
+  `evaluation/ghost_9b_books_passage_v1/plans/d1ef863d1aa64293/`.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-dev-d1ef863d1aa64293/1` submitted 01:00 IST
-14 December. Do not resubmit. Estimate 01:10–01:20 IST allowing for setup,
-queue and two adapter loads for ten replies. One-hour cap. On completion use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/books_passage.py collect d1ef863d1aa64293 --version 1`.
-The wrapper binds the isolated benchmark. Review both full transcripts under
-`evaluation/ghost_9b_books_passage_v1/` against unchanged library criteria.
-Only a familiar 1923 excerpt on forming party opinion was added. Distinguish
-useful analogy from false historical attribution. This diagnoses evidence
-use, not standalone readiness. Preserve release works and avoid promotion.
+Private `thanvirdiouf/trotsky-9b-strength-v1/1` submitted 01:19 IST 14 December.
+Never resubmit. Estimated 01:27–01:35 IST based on prior ten-turn comparison,
+one model load, setup and queue variability. One-hour cap. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_strength.py collect`
+on completion. This checks saved version 1, prompts and 248 layer scales.
+Compare full vs half expanded LoRA strength on one fresh five-turn podcast
+scenario. No training or weight edits. Test whether reducing adapter influence
+helps with repetitive replies without losing voice or completion. Grade
+`evaluation/runs/ghost_9b_strength_v1/review.json` against
+`evaluation/ghost_9b_strength_v1/rubric.json` before revealing the local key.
+Advance only for later-turn improvement without new integrity or completion
+failures. Preserve release works and the original reference.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -60,25 +60,26 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   Targeted and sustained update cosines to expanded were 0.838 and 0.533.
   Expanded layer 25 had the highest RMS but only 4.06% of squared norm.
   No single causal layer identified. Pause training for reversible edits.
+- Region v1 saved 1 verified 248 B matrix edits and restoration per arm,
+  ten replies, no truncation. Reproduce with `OPENBLAS_NUM_THREADS=1`
+  for exact last-bit agreement on the late factor. Matched update distances
+  from half strength. On the familiar podcast, restoring layers 24–31 to
+  0.94666652 gave three full and two partial, versus one full, three partial
+  and one missing for restoring 0–7 to full. Early repeated boilerplate.
+  Late handled credit but reversed its advice and missed rent protection.
+  Agent review before unmasking. No causal claim or promotion.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-region-v1/1` submitted 01:28 IST 14 December.
-Never resubmit. Estimate 01:33–01:40 IST based on strength v1, with allowance
-for queue, setup and edit checks. Execution cap one hour. On completion use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_region.py collect`.
-Verify all edit and restoration hashes plus receipt and prompt replay.
-Score `evaluation/runs/ghost_9b_region_v1/review.json` against
-`evaluation/ghost_9b_region_v1/rubric.json` before opening the condition key.
-If neither improves later coverage over half without new integrity or
-completion failures, test half on fresh standalone cases.
-
-Compare matched changes to half-strength expanded in zero-based layers
-0–7 versus 24–31. These equal-size quarters carry 22.56% and 28.27% of
-squared update norm. Multiply their B matrices by 1.0 or 0.94666652
-respectively, all others by 0.5. Both restore the same Frobenius distance
-from half. Controls used runtime scaling, so small precision differences are
-possible. Reuse the podcast for diagnosis only. No promotion or training.
+Private `thanvirdiouf/trotsky-9b-transfer-edit-v1/1` submitted 01:40 IST
+14 December. Never resubmit. Estimate 01:45–01:52 IST based on regional and
+strength runs including setup and queue variability. One-hour cap. Use
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_transfer_edit.py collect`
+on completion. Check both B edit and restoration hashes and transcript replay.
+Grade `evaluation/runs/ghost_9b_transfer_edit_v1/review.json` against
+`evaluation/ghost_9b_transfer_edit_v1/rubric.json` before opening the key.
+Fresh radio scenario, half versus late, both through B edits. Compare winner
+to full reference separately. Keep training paused and holdouts reserved.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

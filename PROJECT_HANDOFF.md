@@ -21,7 +21,6 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   rose from one reply to three with the candidate instruction. See the local
   comparison and grades in `evaluation/adapter_dev_v1/plans/eedf61a67f298cf7/`.
   These are small development reviews by the implementing agent.
-
 - Private premise check v1 verified all ten replies. On one familiar Mexico
   article, full points rose from 2/10 standalone to 9/10 with text (accurate
   premises 0→4, reversed 2→3, missing detail 0→2). From memory the adapter
@@ -30,6 +29,17 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   `evaluation/runs/ghost_9b_premise_check_v1/SOURCE_REVIEW.json`.
 
 ## Pending work
+
+**Standalone dialogue first.** Expanded has 425 one-turn and 107 two-turn
+examples. Calibration adds only single turns. Private Kaggle
+`thanvirdiouf/trotsky-9b-dialogue-v1/1` was confirmed running on 13 December
+(1 h cap, inference only). Do not resubmit. Two five-turn chats test changed
+assumptions, disagreement, creative voice and attribution without passages.
+Collect saved version 1 once into `evaluation/runs/ghost_9b_dialogue_v1/download/`.
+Check `dev_result/plan.txt` and hashes against `evaluation/ghost_9b_dialogue_v1/protocol.json`.
+Replay with `scripts/evaluate_ghost_source_pair.py` using the frozen input,
+hashed result directory and expanded adapter tokenizer. Grade against the
+local rubric before deciding on new training. Keep test scenarios out of training.
 
 Local `datasets/ghost_9b_calibration_v1/` adds six triples to the unchanged
 532 rows. Each pairs a missing-detail question with and without text and
@@ -42,7 +52,7 @@ Keep both release works reserved.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.
-Next compare matched correct and erroneous prior claims against selected
+For future workbench research compare matched correct and erroneous prior claims against selected
 evidence and use neutral wording on topic switches. Existing 27B trials use the
 same private Kaggle notebook, two free T4s, at most ten displayed replies,
 thirty evaluation calls and one short probe per run. Promotion, paid compute

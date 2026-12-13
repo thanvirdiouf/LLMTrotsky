@@ -36,6 +36,15 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
 
 ## Pending work
 
+Private Kaggle `thanvirdiouf/trotsky-9b-sustained-adapter/1` running as of
+00:17 IST on 14 December. Never resubmit. Estimate 00:47–01:07 IST based on
+the earlier 532-step run plus longer examples, setup and queue variance.
+Two-hour execution cap. On completion run
+`.venv-tokenizer/bin/python scripts/adapter_workflow.py collect-training sustained`.
+Review the full turns, including identical replies omitted from the diff.
+In the raw output `prior` is the expanded reference and `expanded` the new
+candidate. Keep the key hidden while grading. Diagnose failures before retries.
+
 Sustained v1 adds 21 agent-authored five-turn conversations from nine works
 to the unchanged 532 expanded rows. The separate 18 calibration examples
 remain untrained. All 553 rows fit (591 tokens maximum), with 27,639 supervised

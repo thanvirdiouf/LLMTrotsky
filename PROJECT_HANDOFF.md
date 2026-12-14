@@ -80,22 +80,26 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   Neither protected the organizer explicitly or met the six-word constraint.
   Both rejected historical attribution. Half meets the development rule,
   no release. Review in `evaluation/runs/ghost_9b_half_reference_v1/`.
+- Heritage standalone v1 saved 1 verified all ten turns and both weight
+  restorations. Agent review before unmasking found no full turns. Full
+  strength invented 15,000 rejected volumes. Half invented 5,000 and named
+  authors, failing the no-new-errors rule. The source gives a publication
+  total only. Half is unsuitable for promotion despite less repetition.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-heritage-standalone-v1/1` queued 10:46 IST
-14 December. Never resubmit. Estimate 10:51–11:28 IST if allocated within
-30 minutes, 5–12 minutes after startup. Prior queues exceeded two hours.
-One-hour execution cap. On completion use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_heritage.py collect standalone`.
-Check prompts, edits and restoration. Grade the masked review under
-`evaluation/runs/ghost_9b_heritage_standalone_v1/` against the local
-`evaluation/ghost_9b_heritage_standalone_v1/rubric.json` before opening the
-key. Save SOURCE_REVIEW.json. New questions on blocks 8–11 of a familiar
-1925 speech test historical uncertainty and modern extrapolation. If history
-fails, use the same script with `prepare passage` for the matched diagnosis.
-Training remains paused. No packaging decision yet. Local machine lacks a
-working NVIDIA driver and cached pinned base. Local inference unverified.
+Private `thanvirdiouf/trotsky-9b-heritage-passage-v1/1` queued 01:51 IST
+15 December. Never resubmit. Allow 5–12 minutes after startup, 01:56–04:03
+IST if allocated within two hours. The previous queue took many hours.
+One-hour execution cap. Collect with
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_heritage.py collect passage`.
+Verify prompt replay and B edit/restoration receipts. Grade masked replies in
+`evaluation/runs/ghost_9b_heritage_passage_v1/review.json` against
+`evaluation/ghost_9b_heritage_passage_v1/rubric.json` before unmasking. Save
+SOURCE_REVIEW.json. Same questions and rubric as standalone, only blocks
+8–11 supplied. Compare false precision and attribution. No automatic release.
+Training paused. Local inference unverified, no working NVIDIA driver or
+cached pinned base.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -68,18 +68,24 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   and one missing for restoring 0–7 to full. Early repeated boilerplate.
   Late handled credit but reversed its advice and missed rent protection.
   Agent review before unmasking. No causal claim or promotion.
+- Radio transfer v1 saved 1 verified both B edits and restoration, ten
+  completed turns. Label-concealed agent review scored five partial turns
+  each. Both kept recordings private but missed guest review rights and
+  omitted AI from the disclosure. Late respected the guest's choice better
+  but gained no full late turns. Prefer simpler half for further testing.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-transfer-edit-v1/1` submitted 01:40 IST
-14 December. Never resubmit. Estimate 01:45–01:52 IST based on regional and
-strength runs including setup and queue variability. One-hour cap. Use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_transfer_edit.py collect`
-on completion. Check both B edit and restoration hashes and transcript replay.
-Grade `evaluation/runs/ghost_9b_transfer_edit_v1/review.json` against
-`evaluation/ghost_9b_transfer_edit_v1/rubric.json` before opening the key.
-Fresh radio scenario, half versus late, both through B edits. Compare winner
-to full reference separately. Keep training paused and holdouts reserved.
+Private `thanvirdiouf/trotsky-9b-half-reference-v1/1` queued 05:43 IST
+14 December. Never resubmit. Estimate 05:48–06:25 IST if allocated within
+30 minutes, 5–12 minutes after startup. Prior queue exceeded two hours.
+One-hour execution cap. On completion use
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_half_reference.py collect`.
+Verify prompts, B hashes and restoration. Grade all museum turns in
+`evaluation/runs/ghost_9b_half_reference_v1/review.json` against
+`evaluation/ghost_9b_half_reference_v1/rubric.json` before opening the key.
+Full and half use identical runtime and questions. No training or promotion
+on one case. Preserve reference, private artifacts and release holdouts.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -17,6 +17,26 @@ except ModuleNotFoundError as exc:
 
 
 class GeometryTests(unittest.TestCase):
+    def test_spectral_edit_matches_dense_svd(self):
+        from adapter_spectrum import transform, apply
+        rng = np.random.default_rng(27)
+        a = rng.normal(size=(4, 13)).astype('float32')
+        b = rng.normal(size=(11, 4)).astype('float32')
+        original = b.copy()
+        matrix, share = transform(a, b)
+        u, s, vt = np.linalg.svd(b.astype(float) @ a, full_matrices=False)
+        norm = np.linalg.norm(s)
+        self.assertAlmostEqual(share, (s[0]/norm)**2)
+        s[0] *= 0.5
+        target = (u * s) @ vt * (0.5 * norm / np.linalg.norm(s))
+        actual = apply(b, matrix.tolist()).astype(float) @ a
+        np.testing.assert_allclose(actual, target, atol=1e-6)
+        np.testing.assert_array_equal(b, original)
+        with self.assertRaises(ValueError):
+            transform(a, b*0)
+        with self.assertRaises(ValueError):
+            apply(b, np.eye(3))
+
     def test_effective_update(self):
         rng = np.random.default_rng(5)
         a, b = rng.normal(size=(2, 5)), rng.normal(size=(7, 2))

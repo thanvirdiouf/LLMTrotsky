@@ -91,19 +91,26 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   three partial in agent review before unmasking. Neither invented a count
   with text, but half misapplied uncertainty comparing historical periods
   to the number of volumes. No release.
+- Midpoint v1 verified ten completed replies at 75%. No whole-answer
+  repetition but only one full museum turn, zero full historical turns
+  and the same invented 15,000 rejections as full strength. Agent review
+  on reused questions. End global strength sweeps.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-midpoint-v1/1` submitted 03:53 IST 15 December.
-Never resubmit. Estimate 03:58–06:05 IST if allocated within two hours,
-5–12 minutes after startup. Queue can take many hours. One-hour execution cap.
-Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_midpoint.py collect`
-to verify all B edits, restoration and prompts. One 75% condition tests
-the tradeoff between repetition at full and inventions at half on identical
-archived standalone heritage and museum chats. Apply both frozen rubrics
-and stop rule in `evaluation/ghost_9b_midpoint_v1/rubric.json`. Unblinded
-development only. No further global sweep if it fails. No training, no
-release. Local inference unverified, no working NVIDIA driver or cached base.
+Private `thanvirdiouf/trotsky-9b-spectrum-v1/1` submitted about 04:59 IST
+15 December. Never resubmit. Estimate 05:04–06:11 IST if allocated within
+an hour, 5–12 minutes after startup. Queues can take hours. One-hour cap.
+Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_spectrum.py collect`
+to verify prompt replay and hashes before, during and after editing. Use the
+frozen rubric in `evaluation/ghost_9b_spectrum_v1/` on both familiar chats.
+
+Leading singular components across 248 updates account for 68.34% of their
+combined squared norm. Halve each leading component relative to the others
+then match each projection's half-strength norm. This tests direction while
+controlling magnitude. CPU preflight verified norms and restoration with mock
+torch. No training, promotion or further sweeps. End this edit family on
+failure. Local inference unverified. No working NVIDIA driver or cached base.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

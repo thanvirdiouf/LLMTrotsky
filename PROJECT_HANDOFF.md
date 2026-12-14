@@ -73,19 +73,29 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   each. Both kept recordings private but missed guest review rights and
   omitted AI from the disclosure. Late respected the guest's choice better
   but gained no full late turns. Prefer simpler half for further testing.
+- Museum v1 saved 1 verified all 10 replies and both B edit/restoration
+  hashes. Agent grades before unmasking gave half two full and three partial,
+  full four partial and one missing. Full repeated its opening verbatim to
+  the distressed curator. Half addressed job risk but missed humiliation.
+  Neither protected the organizer explicitly or met the six-word constraint.
+  Both rejected historical attribution. Half meets the development rule,
+  no release. Review in `evaluation/runs/ghost_9b_half_reference_v1/`.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-half-reference-v1/1` queued 05:43 IST
-14 December. Never resubmit. Estimate 05:48–06:25 IST if allocated within
-30 minutes, 5–12 minutes after startup. Prior queue exceeded two hours.
+Private `thanvirdiouf/trotsky-9b-heritage-standalone-v1/1` queued 10:46 IST
+14 December. Never resubmit. Estimate 10:51–11:28 IST if allocated within
+30 minutes, 5–12 minutes after startup. Prior queues exceeded two hours.
 One-hour execution cap. On completion use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_half_reference.py collect`.
-Verify prompts, B hashes and restoration. Grade all museum turns in
-`evaluation/runs/ghost_9b_half_reference_v1/review.json` against
-`evaluation/ghost_9b_half_reference_v1/rubric.json` before opening the key.
-Full and half use identical runtime and questions. No training or promotion
-on one case. Preserve reference, private artifacts and release holdouts.
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_heritage.py collect standalone`.
+Check prompts, edits and restoration. Grade the masked review under
+`evaluation/runs/ghost_9b_heritage_standalone_v1/` against the local
+`evaluation/ghost_9b_heritage_standalone_v1/rubric.json` before opening the
+key. Save SOURCE_REVIEW.json. New questions on blocks 8–11 of a familiar
+1925 speech test historical uncertainty and modern extrapolation. If history
+fails, use the same script with `prepare passage` for the matched diagnosis.
+Training remains paused. No packaging decision yet. Local machine lacks a
+working NVIDIA driver and cached pinned base. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -85,21 +85,25 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   strength invented 15,000 rejected volumes. Half invented 5,000 and named
   authors, failing the no-new-errors rule. The source gives a publication
   total only. Half is unsuitable for promotion despite less repetition.
+- Heritage passage v1 saved 1 verified edits, restoration and seven
+  generated replies. Full repeated unrelated text to the 256-token limit
+  on turn two and skipped three turns. Half finished five, two full and
+  three partial in agent review before unmasking. Neither invented a count
+  with text, but half misapplied uncertainty comparing historical periods
+  to the number of volumes. No release.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-heritage-passage-v1/1` queued 01:51 IST
-15 December. Never resubmit. Allow 5–12 minutes after startup, 01:56–04:03
-IST if allocated within two hours. The previous queue took many hours.
-One-hour execution cap. Collect with
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_heritage.py collect passage`.
-Verify prompt replay and B edit/restoration receipts. Grade masked replies in
-`evaluation/runs/ghost_9b_heritage_passage_v1/review.json` against
-`evaluation/ghost_9b_heritage_passage_v1/rubric.json` before unmasking. Save
-SOURCE_REVIEW.json. Same questions and rubric as standalone, only blocks
-8–11 supplied. Compare false precision and attribution. No automatic release.
-Training paused. Local inference unverified, no working NVIDIA driver or
-cached pinned base.
+Private `thanvirdiouf/trotsky-9b-midpoint-v1/1` submitted 03:53 IST 15 December.
+Never resubmit. Estimate 03:58–06:05 IST if allocated within two hours,
+5–12 minutes after startup. Queue can take many hours. One-hour execution cap.
+Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_midpoint.py collect`
+to verify all B edits, restoration and prompts. One 75% condition tests
+the tradeoff between repetition at full and inventions at half on identical
+archived standalone heritage and museum chats. Apply both frozen rubrics
+and stop rule in `evaluation/ghost_9b_midpoint_v1/rubric.json`. Unblinded
+development only. No further global sweep if it fails. No training, no
+release. Local inference unverified, no working NVIDIA driver or cached base.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

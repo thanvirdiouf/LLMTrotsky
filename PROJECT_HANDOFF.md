@@ -59,7 +59,7 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
 - Five delivered adapters analyzed in `evaluation/ghost_9b_geometry_v1/`.
   Targeted and sustained update cosines to expanded were 0.838 and 0.533.
   Expanded layer 25 had the highest RMS but only 4.06% of squared norm.
-  No single causal layer identified. Pause training for reversible edits.
+  No single causal layer identified.
 - Region v1 saved 1 verified 248 B matrix edits and restoration per arm,
   ten replies, no truncation. Reproduce with `OPENBLAS_NUM_THREADS=1`
   for exact last-bit agreement on the late factor. Matched update distances
@@ -105,7 +105,6 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   one full museum turn versus zero and two without examples. The model
   invented 15,000 rejections again. No blanket refusals, verbatim loops or
   direct leakage. End prompt retries here. Unblinded development review.
-
 - Retention v1 saved 1 verified all ten replies and both restorations.
   Agent scoring before unmasking gave half and full 0/5 each. Both missed
   two training openings and two paraphrases and claimed 39 expulsions.
@@ -118,22 +117,46 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   `scripts/adapter_prefix.py` aligned every turn, preserving 24,418 and
   27,639 target tokens. This helper has not been used to train weights.
 
+- Prefix v1 (private `thanvirdiouf/trotsky-9b-prefix-v1/1`) verified ten
+  fixed-answer scores, no generation. The frozen rule required all three
+  plain-trained answers to lose likelihood in chat. Only two did. Both
+  chat-trained controls improved. Dropping the first token preserved every
+  direction. No causal explanation for recall errors. End prefix probes.
+
+| Answer | Training header | Chat − plain loss | Without first token | First-token rank, plain → chat |
+|---|---|---:|---:|---:|
+| Signature | Plain | +0.103 | +0.119 | 27 → 23 |
+| Headline | Plain | +0.070 | +0.042 | 202 → 273 |
+| Tractors | Plain | −0.031 | −0.026 | 1 → 1 |
+| Cases | Chat | −0.034 | −0.016 | 973 → 683 |
+| Report | Chat | −0.068 | −0.074 | 50 → 53 |
+
+Loss is mean negative log likelihood in nats per answer token, excluding
+the end token. Lower is better. Private review in
+`evaluation/runs/ghost_9b_prefix_v1/SOURCE_REVIEW.json`.
+
 ## Pending work
 
-Weight edits reduced repetition in some dialogues but failed factual recall.
-Keep expanded unchanged and training paused. More rewordings alone are
-poorly motivated. If training resumes, supervise each answer under its chat
-prefix, mask prior answers and preserve one update per conversation.
+No job pending. Training paused for approval. Weight edits sometimes reduced
+repetition but failed to prevent inventions even on familiar questions.
+The next test asks whether direct supervision can teach the adapter to
+withhold an uncertain detail while answering the supported part.
 
-Private `thanvirdiouf/trotsky-9b-prefix-v1/1` submitted 08:05 IST on
-15 December. Never resubmit. Estimate 08:09–09:15 IST allowing an hour
-in queue plus 4–10 minutes for setup and ten forward passes. Cap one hour.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_prefix.py collect`.
-Score the same five training answers with plain and chat headers using
-the unchanged adapter. Follow `evaluation/ghost_9b_prefix_v1/protocol.json`.
-Three plain-trained openings and two chat-trained controls. Compare
-first-token rank and mean log loss with and without that token. No generated
-replies or causal claim. End prefix probes here. Local inference unverified.
+- Offline plan `evaluation/ghost_9b_calibration_pilot_v1/protocol.json`
+  (88e31c56). Recheck with `.venv-tokenizer/bin/python training/ghost_9b_v1/plan_calibration.py`.
+  Agent reviewed six existing source triplets covering uncertain recall,
+  answerable controls and supplied text. All 18 single-turn prefixes match
+  inference. 672 supervised tokens. No release families.
+- Proposed single private free Kaggle T4 run, one hour maximum. Continue
+  a separate copy of expanded for 18 LoRA updates at 2e-5. Keep the pinned
+  base frozen. Build and verify a separate continuation notebook after
+  approval. The old trainer initializes a new adapter.
+- Compare reference and reloaded candidate on two new standalone dialogues
+  (ten replies total). Different works from the 18 examples, familiar to
+  expanded. Keep sources for grading, rubric and key local. Grade before
+  unmasking. Require both openings correct, more full turns, no inventions,
+  blanket refusals, repetition, omissions or axis regression before further
+  testing. No promotion. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

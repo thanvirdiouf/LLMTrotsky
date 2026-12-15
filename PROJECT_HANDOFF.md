@@ -224,21 +224,34 @@ installed. Verify revision and split layout, then test CPU chat and a fresh
 process with a compatible base before any release. Neither local backend
 has run inference. No base weights downloaded here.
 
+## Reply depth
+
+Private `thanvirdiouf/trotsky-9b-depth-v1/1` completed and verified
+(plan `c3fd15aef3a2f363`). Both used expanded and a 512-token cap. Across
+two standalone conversations each, median words were 34 original and 43
+with the depth instruction. All ten finished in 25–65 tokens. None skipped
+or truncated. Neither met 200–300 words. Masked agent grades gave original
+five partial and candidate four partial, one missing. Candidate met the
+25-word constraint but repeated advice after a correction. No confident
+inventions or needless refusals observed. End this comparison. See
+`evaluation/runs/ghost_9b_depth_v1/SOURCE_REVIEW.json` and `unmasked.json`.
+Keep the reference. No training, promotion or pending batch job.
+
+Five private agent-authored examples in `datasets/ghost_9b_depth_v1/` and
+`datasets/ghost_9b_depth_compact_v1/` have 18 replies, median 216 words.
+Appending them to expanded leaves its median at 30. Seven exclusion
+manifests checked. Scripted replay verified history and 3,355 answer tokens.
+Two three-turn examples fit 1,024 tokens. All three four-turn examples
+would be rejected at 1,024 and fit at 1,536 on CPU. No GPU fit or learning
+claim. See `evaluation/ghost_9b_depth_v1/EXAMPLE_REVIEW.json` and private
+`delivery/trotsky-9b-depth-dialogues-v1.md`. All 92 tests passed.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-v1/1` queued at 18:44 IST on
-15 December. Pulled cells match plan `c3fd15aef3a2f363`. Never resubmit.
-Estimate 18:51–19:10 IST allowing 4–8 min setup, 2–9 min generation and
-up to 8 min queueing. One-hour cap. After completion use
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth.py collect`.
-Review masked `evaluation/runs/ghost_9b_depth_v1/review.json` against
-`evaluation/ghost_9b_depth_v1/rubric.json` before revealing labels.
-Same expanded adapter, two fresh dialogues per arm, 512 tokens per reply.
-Only the candidate requests developed answers. All five turns count toward
-the requested 200–300 word median, including one short request.
-92 tests and simulated replay passed. No preview changes or training.
-The old 256-token cap was too low for all 80 nonoverlapping 250-word
-samples of concatenated training replies (275–318 tokens including EOS).
+Build a separately balanced set with varied turn lengths and positions,
+including more 250–300 word arguments. Preserve brief corrections. Validate
+training context and freeze fresh comparisons before any authorized pilot.
+Do not append blindly or resume training automatically.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

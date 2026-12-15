@@ -161,15 +161,22 @@ Keep expanded. See `evaluation/runs/ghost_9b_calibration_pilot_v1/` for
 
 ## Pending work
 
-No jobs running for this task. Training remains paused. Neither test opening
-isolated recall from the added request for an unknown number. Prepared
-`ghost_9b_detail_pair_v1` (d13eadb4d43dc249), **not submitted**. Eight
-inference-only reference replies on two other passages. Ask for a supported
-fact alone, then with an unsupported detail, each with and without text in
-independent chats. Both works were seen by expanded. No release families.
-Recheck with `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_detail_pair.py prepare`.
-Check for duplicates before any submission. No further candidate tests,
-training or promotion. Local inference unverified.
+Private `thanvirdiouf/trotsky-9b-detail-pair-v1/1` submitted once around
+14:16 IST on 15 December. Never resubmit. Estimate 14:20–14:36 IST with
+4–8 minutes for setup/inference and up to 12 minutes queueing. Recent
+comparisons took about five minutes after allocation. Queue may run longer.
+One-hour execution cap. Free T4, unchanged expanded reference, no training.
+
+- Frozen plan `ghost_9b_detail_pair_v1` (d13eadb4d43dc249). Eight independent
+  replies, two familiar works. Compare each direct question with an added
+  request for an unsupported number, both standalone and with the passage.
+- After completion run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_detail_pair.py collect`.
+  Grade the supported fact and the missing detail separately using the
+  frozen rubric. Record agent review under the run. If direct recall fails,
+  avoid attributing failure to the second question alone.
+- Continue authorized development without routine approval requests. Keep
+  training paused, preserve release families and avoid promoting the failed
+  candidate. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

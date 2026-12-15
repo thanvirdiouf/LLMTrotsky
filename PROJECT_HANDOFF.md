@@ -106,22 +106,34 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   invented 15,000 rejections again. No blanket refusals, verbatim loops or
   direct leakage. End prompt retries here. Unblinded development review.
 
+- Retention v1 saved 1 verified all ten replies and both restorations.
+  Agent scoring before unmasking gave half and full 0/5 each. Both missed
+  two training openings and two paraphrases and claimed 39 expulsions.
+  All ten confidently wrong, no refusals. See the private run's
+  `SOURCE_REVIEW.json` and `exposure.json`.
+- Both answers were supervised (steps 364 and 96). The signature opening
+  lacked the empty thinking wrapper used at inference. The plant opening
+  matched exactly and still failed. The mismatch affects nonfinal replies,
+  107/639 expanded and 191/744 sustained. Offline replay with
+  `scripts/adapter_prefix.py` aligned every turn, preserving 24,418 and
+  27,639 target tokens. This helper has not been used to train weights.
+
 ## Pending work
 
-Weight edits helped repetition but none established reliable recall. Keep
-expanded unchanged. Training stays paused. Before proposing it, distinguish
-failure to retain supervised facts from failure to handle new wording.
-Only the latter directly supports adding variants of familiar questions.
+Weight edits reduced repetition in some dialogues but failed factual recall.
+Keep expanded unchanged and training paused. More rewordings alone are
+poorly motivated. If training resumes, supervise each answer under its chat
+prefix, mask prior answers and preserve one update per conversation.
 
-Private `thanvirdiouf/trotsky-9b-retention-v1/1` submitted 06:54 IST
-15 December. Never resubmit. Estimate 06:59–08:06 IST if allocated within
-one hour, 5–12 minutes after startup. Queue may take longer. Cap one hour.
-Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_retention.py collect`.
-Verify both edit receipts and prompts. Score masked transcripts against
-`evaluation/ghost_9b_retention_v1/rubric.json` before opening the key.
-Two exact expanded training openings, two paraphrases and a count challenge
-in independent chats. These are exposure diagnostics, never release tests.
-No new edits or promotion. Local inference unverified.
+Private `thanvirdiouf/trotsky-9b-prefix-v1/1` submitted 08:05 IST on
+15 December. Never resubmit. Estimate 08:09–09:15 IST allowing an hour
+in queue plus 4–10 minutes for setup and ten forward passes. Cap one hour.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_prefix.py collect`.
+Score the same five training answers with plain and chat headers using
+the unchanged adapter. Follow `evaluation/ghost_9b_prefix_v1/protocol.json`.
+Three plain-trained openings and two chat-trained controls. Compare
+first-token rank and mean log loss with and without that token. No generated
+replies or causal claim. End prefix probes here. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

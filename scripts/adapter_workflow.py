@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+from statistics import median
 import subprocess
 import tempfile
 from pathlib import Path
@@ -202,6 +203,20 @@ def download(run, dest, pattern):
 
 def rows(path):
     return [json.loads(s) for s in path.read_text().splitlines()]
+
+
+def reply_lengths(records, planned):
+    """Measure visible words after replay. Only a complete run can meet the target."""
+    if not 0 < planned or len(records) > planned:
+        raise ValueError('Unexpected number of replies')
+    counts = [len(r['answer'].split()) if r['finished'] and not r['private_channel']
+              and r['answer'].strip() else None for r in records]
+    complete = [n for n in counts if n is not None]
+    middle = median(complete) if complete else None
+    return dict(words=counts, median_words=middle, complete=len(complete),
+                truncated=sum(not r['finished'] for r in records),
+                skipped=planned-len(records),
+                length_target_met=len(complete) == planned and 200 <= middle <= 300)
 
 
 def cell(text):

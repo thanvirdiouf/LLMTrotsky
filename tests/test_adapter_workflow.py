@@ -15,6 +15,22 @@ from evaluate_ghost_source_pair import prompt_tokens, start_chat, token_digest
 
 
 class ReviewTests(unittest.TestCase):
+    def test_median_counts_short_turns_and_includes_boundaries(self):
+        def score(*sizes):
+            return wf.reply_lengths([dict(answer='word\n' * n, finished=True,
+                                          private_channel=False) for n in sizes], len(sizes))
+        self.assertEqual(score(5, 20, 250, 400)['median_words'], 135)
+        for n in [199, 200, 250, 300, 301]:
+            self.assertEqual(score(7, n, 401)['length_target_met'], 200 <= n <= 300)
+
+    def test_length_cannot_pass_on_surviving_replies(self):
+        ok = dict(answer='word ' * 250, finished=True, private_channel=False)
+        result = wf.reply_lengths([ok, dict(ok, finished=False), dict(ok, private_channel=True),
+                                   dict(ok, answer=' ')], 5)
+        self.assertEqual(result, dict(words=[250, None, None, None], median_words=250,
+                                      complete=1, truncated=1, skipped=1, length_target_met=False))
+        self.assertIsNone(wf.reply_lengths([], 5)['median_words'])
+
     def test_skipped_and_truncated_differ_from_finished(self):
         case = dict(id='challenge', mode='standalone', questions=['Q','Follow?'],
                     points=[['correct premise'], ['explain']], source='document')

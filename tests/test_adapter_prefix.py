@@ -44,3 +44,22 @@ class PrefixTests(unittest.TestCase):
         self.assertNotEqual(a[0]['input_sha256'], b[0]['input_sha256'])
         with self.assertRaises(ValueError):
             list(score_inputs(dict(case, target=[3,4,5])))
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_update_order_budget_and_numeric_guards(self):
+        import random
+        from calibration_pilot import verify_log
+        ids = list(map(str, range(18)))
+        shuffled = ids.copy()
+        random.Random(42).shuffle(shuffled)
+        log = [dict(id=name, step=i, lr=2e-5, loss=2., norm=1.)
+               for i, name in enumerate(shuffled, 1)]
+        verify_log(ids, log)
+        for bad in [log[:-1], log[::-1], log + log[:1]]:
+            with self.assertRaises(ValueError):
+                verify_log(ids, bad)
+        for field, value in [('lr', 1e-4), ('step', 0), ('id', 'new'),
+                             ('loss', float('nan')), ('norm', 0), ('norm', float('inf'))]:
+            with self.assertRaises(ValueError):
+                verify_log(ids, [{**log[0], field: value}] + log[1:])

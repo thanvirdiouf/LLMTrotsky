@@ -190,24 +190,34 @@ and repeated claims. Both assumed fear in otherwise respectful workplace
 advice. No cross-topic leakage, blanket refusals or truncation. End notes
 without transfer. See `evaluation/runs/ghost_9b_companion_v1/`.
 
+## Workplace conversation
+
+Private `thanvirdiouf/trotsky-9b-roster-v1/1` verified all ten turns.
+Masked agent review gave expanded three partial and two missing, the older
+adapter five partial. Expanded ignored worker ownership and the commute
+and exceeded the apology limit (22 words). The older adapter acknowledged
+ownership and used 18 words but repeated disclaimers. Both rejected false
+attribution. Neither provided a vote-ready motion. End this comparison.
+Axis scores and review in `evaluation/runs/ghost_9b_roster_v1/`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-roster-v1/1` submitted around 15:05 IST
-15 December. Never resubmit. Estimate 15:11–15:27 IST, 6–10 minutes for
-setup, two loads and ten replies plus up to 12 minutes of queueing.
-Single-adapter comparisons took about five minutes. One-hour execution cap.
+Private `thanvirdiouf/trotsky-9b-preview-v1/1` submitted 15:22 IST on
+15 December. Never resubmit. Estimate 15:26–15:42 IST allowing 4–8 minutes
+for setup and four replies plus up to 12 minutes in queue. Comparable
+ten-reply runs took about five minutes. One-hour cap on a free T4.
 
-- In the archived expanded comparison the earlier 50-update adapter produced
-  longer replies (median 68 vs 32 tokens). Test whether it handles a sustained
-  objection better. Plan d590fb999100fc2b holds the original persona fixed
-  across five fresh workplace turns per adapter. No notes or passages.
-- Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_roster.py collect`.
-  Grade masked transcripts against `evaluation/ghost_9b_roster_v1/rubric.json`
-  before opening the key. First input expanded, second archived 1e-4.
-  No credit for length. Follow the frozen rule before testing another case.
-  No causal claim or promotion. Eleven adapter tests passed.
-- Training paused. Preserve release families and private sources. Local
-  inference remains unverified.
+- Private `delivery/trotsky-qwen3.5-9b-chat-preview-v1.zip` adds a terminal
+  launcher to unchanged expanded. Archive SHA-256
+  `303d6673954c96d58315113b6ba67d9fb284878a577917f1ff3b9fd5faadb53e`.
+  All 84 tests passed. Local ZIP integrity, tamper rejection and synthetic
+  transcript with real tokenizer checked. Local GPU inference unverified.
+- Plan c2becd98a89fd594 caches the pinned public base on Kaggle then runs
+  the launcher with Hugging Face offline. Run
+  `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_preview.py collect`.
+  Verify prompt replay and reset, then separately grade four displayed
+  replies against `evaluation/ghost_9b_preview_v1/rubric.json`. No release
+  claim from a hosted runtime smoke. Keep training paused.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

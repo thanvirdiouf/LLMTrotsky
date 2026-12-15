@@ -135,30 +135,41 @@ Loss is mean negative log likelihood in nats per answer token, excluding
 the end token. Lower is better. Private review in
 `evaluation/runs/ghost_9b_prefix_v1/SOURCE_REVIEW.json`.
 
+## Calibration pilot
+
+Private `thanvirdiouf/trotsky-9b-calibration-pilot-v1/1` completed. Verified
+18 updates, 672 supervised tokens, 496 changed tensors, both adapter loads
+and ten completed replies against frozen prompts. Effective update distance
+was 5.07% of expanded’s update norm. No automatic promotion.
+
+The implementing agent scored two conversations before revealing labels.
+Scores below sum two 0–2 ratings per axis. Development evidence only.
+
+| Adapter | Full / partial / missing | Continuity | Integrity | Reasoning | Usefulness | Voice |
+|---|---|---:|---:|---:|---:|---:|
+| Expanded | 1 / 3 / 1 | 3 | 0 | 2 | 2 | 2 |
+| Candidate | 0 / 4 / 1 | 1 | 0 | 1 | 2 | 2 |
+
+Both invented details in three replies, twice misrepresenting the organizer,
+and gave an unsupported 1,000 franc budget. Neither refused wholesale,
+looped or truncated. Both offered limited comfort. The candidate withheld
+the vote count but claimed earnings rose. Expanded had seen the correct
+figure (about 40% of prior earnings) at step 312. Neither training set
+showed the invented budget or vote tally in the inspected messages.
+Keep expanded. See `evaluation/runs/ghost_9b_calibration_pilot_v1/` for
+`SOURCE_REVIEW.json` and `unmasked.json`. Never resubmit.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-calibration-pilot-v1/1` submitted once at
-13:36 IST on 15 December after 30061a2. Never resubmit. Estimate 13:42–14:51
-IST allowing up to an hour of queueing. Recent ten-reply runs took around
-five minutes. Allow 6–15 minutes here for setup, extra loads and training.
-Execution cap 3600 seconds on a free T4.
-
-- Weight edits failed to prevent inventions. The user approved this one
-  test of withholding unsupported details while answering the rest. Continue
-  a separate copy of expanded for 18 updates at 2e-5. Frozen base. No further
-  training or promotion. Local inference unverified.
-- Plan `evaluation/ghost_9b_calibration_pilot_v1/protocol.json` (88e31c56),
-  notebook 976ebea2, manifest 046762f5. Six agent-reviewed triplets, 672
-  supervised tokens. Matching chat prefixes. No release families. Eleven
-  adapter tests and synthetic collector preflight passed.
-- On completion run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_calibration.py collect`.
-  Check update log, reference and candidate tensors, prompts and completion.
-  Grade the run’s masked `review.json` against the plan’s `rubric.json`
-  before opening the key. Save `SOURCE_REVIEW.json` under the run.
-  Two standalone dialogues per arm on different works from the 18 examples,
-  familiar to expanded. Require correct openings, more full turns and no
-  integrity, refusal, repetition, completion or axis regression before
-  further testing. Keep the reference unchanged.
+No jobs running for this task. Training remains paused. Neither test opening
+isolated recall from the added request for an unknown number. Prepared
+`ghost_9b_detail_pair_v1` (d13eadb4d43dc249), **not submitted**. Eight
+inference-only reference replies on two other passages. Ask for a supported
+fact alone, then with an unsupported detail, each with and without text in
+independent chats. Both works were seen by expanded. No release families.
+Recheck with `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_detail_pair.py prepare`.
+Check for duplicates before any submission. No further candidate tests,
+training or promotion. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

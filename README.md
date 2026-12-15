@@ -4,6 +4,24 @@ A fictional present-day Trotsky chatbot. It separates the historical record, dat
 modern evidence, and imagined interpretation. Source packets retain the speaker,
 date, context, and uncertainty.
 
+## Private Gradio chat
+
+Run `.venv-gradio/bin/python scripts/kaggle_gradio.py` here, then open
+[local Gradio](http://127.0.0.1:7860). Dependencies are Gradio 6.33.0,
+requests 2.34.2 and websocket-client 1.9.2. The client checks the private
+`training/kaggle_cli/ghost_9b_interactive_v1/interactive.ipynb` before use.
+
+1. Start a T4 session with internet in the [private notebook](https://www.kaggle.com/code/thanvirdiouf/trotsky-9b-interactive).
+   Leave the cells unrun. Choose **Run → Kaggle Jupyter Server**.
+2. Paste the **VS Code compatible URL** only into local Gradio. It grants
+   session access. Click **Connect** and wait for **Ready**. Messages go to
+   Kaggle. Each connection allows ten messages.
+3. Click **Disconnect** and end the session in Kaggle to free the GPU.
+   The app requests kernel deletion after 45 minutes if still running.
+
+If the connection fails, start a clean session, run the notebook directly
+and edit the last cell to ask follow-ups. Avoid saving private conversations.
+
 ## Local adapter preview
 
 Extract the private `delivery/trotsky-qwen3.5-9b-chat-preview-v1.zip` and

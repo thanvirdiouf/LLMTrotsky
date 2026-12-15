@@ -226,6 +226,14 @@ has run inference. No base weights downloaded here.
 
 ## Pending work
 
+Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
+without execution. Pulled cells match `ghost_9b_interactive_v1`. No pending
+GPU job. Gradio runs locally on 7860 using the official Kaggle Jupyter
+connection. No public tunnel. 90 tests passed. Tested the UI, mock worker
+and a real local Jupyter round trip with fake generation. Next verify live
+connection, continuity and reset once the user enters the temporary VS Code
+URL in Gradio. Never request it in chat. End the Kaggle session after use.
+
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.
 For future workbench research compare matched correct and erroneous prior claims against selected

@@ -63,3 +63,97 @@ class CalibrationTests(unittest.TestCase):
                              ('loss', float('nan')), ('norm', 0), ('norm', float('inf'))]:
             with self.assertRaises(ValueError):
                 verify_log(ids, [{**log[0], field: value}] + log[1:])
+
+
+class DepthTests(unittest.TestCase):
+    def setUp(self):
+        self.tokenizer = Mock(eos_token_id=99)
+        self.tokenizer.decode.side_effect = lambda ids: ''.join(map(chr, ids[:-1]))+'<|im_end|>'
+        self.tokenizer.apply_chat_template.side_effect = lambda m, **kw: [1]*1050+[len(m)]
+        self.rows = [dict(id='one', messages=[dict(role=r, content=c) for r,c in
+                         zip(['user','assistant']*2,['Q','A','R','BC'])])]
+        self.encoded = dict(dropped=False, input_ids=[1,65,99,3,66,67,99],
+                            labels=[-100,65,99,-100,66,67,99], supervised_tokens=5,
+                            assistant_spans=[dict(message_index=1,start=1,stop=3),
+                                             dict(message_index=3,start=4,stop=7)])
+
+    def prepare(self):
+        from depth_training import prepare
+        return prepare(self.tokenizer, self.rows, Mock(return_value=self.encoded))
+
+    def test_history_and_shifted_prediction(self):
+        from depth_training import shifted_inputs, plan
+        data = self.prepare()
+        self.assertEqual([t['length'] for t in plan(data)[0]['turns']], [1053,1054])
+        first, second = shifted_inputs(data[0][1])
+        self.assertEqual(first, ([1]*1051+[65], [65,99], 2/5))
+        self.assertEqual(second, ([1]*1050+[3,66,67], [66,67,99], 3/5))
+        self.assertEqual(self.tokenizer.apply_chat_template.call_args.args[0], self.rows[0]['messages'][:3])
+        self.tokenizer.apply_chat_template.side_effect = lambda m,**kw: [8]*1051
+        self.assertNotEqual(plan(data), plan(self.prepare()))
+
+    def test_no_partial_or_duplicate_supervision(self):
+        from copy import deepcopy
+        original = deepcopy(self.encoded)
+        for change in [dict(dropped=True), dict(supervised_tokens=4),
+                       dict(assistant_spans=original['assistant_spans'][1:]),
+                       dict(labels=[42,65,99,-100,66,67,99])]:
+            self.encoded = dict(original, **change)
+            with self.assertRaises(ValueError):
+                self.prepare()
+        self.encoded = original
+        self.rows *= 2
+        with self.assertRaises(ValueError):
+            self.prepare()
+
+    def test_replay_and_reply_limits(self):
+        self.tokenizer.apply_chat_template.side_effect = lambda m,**kw: [1]*1534
+        with self.assertRaisesRegex(ValueError,'budget'):
+            self.prepare()
+        self.tokenizer.apply_chat_template.side_effect = lambda m,**kw: [1]*1533
+        self.prepare()
+        self.tokenizer.apply_chat_template.side_effect = lambda m,**kw: [1]
+        self.encoded['assistant_spans'][0]['stop'] = 514
+        self.encoded['labels'] = [-100]+[65]*512+[99]
+        with self.assertRaisesRegex(ValueError,'budget'):
+            self.prepare()
+
+    def test_fit_accumulates_each_turn_once(self):
+        import json
+        import tempfile
+        from contextlib import nullcontext
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock, patch
+        from depth_training import ADAPTER, fit, plan
+        torch = MagicMock()
+        torch.autocast.return_value = nullcontext()
+        torch.tensor.side_effect = lambda ids, **kw: SimpleNamespace(device='cuda:0', ids=ids)
+        weights = []
+        loss = MagicMock()
+        loss.__mul__.side_effect = lambda weight: weights.append(weight) or Mock(item=lambda: 2*weight)
+        torch.nn.functional.cross_entropy.return_value = loss
+        torch.nn.utils.clip_grad_norm_.return_value.item.return_value = 1.
+        param = Mock()
+        opt = torch.optim.AdamW.return_value
+        opt.state = {param: {'step': Mock(item=lambda: 1)}}
+        model = MagicMock()
+        tokenizer = self.tokenizer
+        masks = Mock(encode_assistant_example=Mock(return_value=self.encoded))
+        expected = plan(self.prepare())
+        with tempfile.TemporaryDirectory() as tmp, patch('depth_training.digest', return_value=ADAPTER), \
+             patch('calibration_pilot.check_loaded', return_value=[param]), \
+             patch.dict(sys.modules, torch=torch, training_masks=masks):
+            out = Path(tmp)
+            with self.assertRaisesRegex(ValueError, 'frozen plan'):
+                fit(model, tokenizer, None, self.rows, out, [], 2e-5)
+            opt.zero_grad.assert_not_called()
+            fit(model, tokenizer, None, self.rows, out, expected, 2e-5)
+            log = json.loads((out/'training.jsonl').read_text())
+        self.assertEqual(weights, [2/5, 3/5])
+        self.assertEqual([c.kwargs['logits_to_keep'] for c in model.call_args_list], [2, 3])
+        self.assertEqual([c.args[1].ids for c in torch.nn.functional.cross_entropy.call_args_list],
+                         [[65, 99], [66, 67, 99]])
+        self.assertEqual(torch.amp.GradScaler.return_value.scale.return_value.backward.call_count, 2)
+        torch.amp.GradScaler.return_value.step.assert_called_once_with(opt)
+        self.assertEqual(log['loss'], 2.)
+        model.save_pretrained.assert_called_once()

@@ -73,6 +73,19 @@ tokenizer. Run `python3 scripts/review_chat_server.py --help` for options.
 A Git checkout contains the code and configurations. The source snapshot,
 evaluation journals, model files, and credentials are local.
 
+## Verify the longer dialogues
+
+With the private corpus, tokenizer and frozen inputs present, run these
+offline checks from the project root. They start no training or uploads.
+
+```sh
+.venv-tokenizer/bin/python datasets/ghost_9b_depth_v2/build.py
+.venv-tokenizer/bin/python evaluation/ghost_9b_depth_pilot_v1/package.py
+```
+
+Read the dialogues in `delivery/trotsky-9b-depth-dialogues-v2.md`.
+The pilot ZIP contains inputs and code. The preview weights are unchanged.
+
 ## Compare downloadable adapters
 
 Use the local tokenizer environment for one-shot collection. This command

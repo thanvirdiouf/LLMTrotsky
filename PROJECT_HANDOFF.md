@@ -237,21 +237,33 @@ inventions or needless refusals observed. End this comparison. See
 `evaluation/runs/ghost_9b_depth_v1/SOURCE_REVIEW.json` and `unmasked.json`.
 Keep the reference. No training, promotion or pending batch job.
 
-Five private agent-authored examples in `datasets/ghost_9b_depth_v1/` and
-`datasets/ghost_9b_depth_compact_v1/` have 18 replies, median 216 words.
-Appending them to expanded leaves its median at 30. Seven exclusion
-manifests checked. Scripted replay verified history and 3,355 answer tokens.
-Two three-turn examples fit 1,024 tokens. All three four-turn examples
-would be rejected at 1,024 and fit at 1,536 on CPU. No GPU fit or learning
-claim. See `evaluation/ghost_9b_depth_v1/EXAMPLE_REVIEW.json` and private
-`delivery/trotsky-9b-depth-dialogues-v1.md`. All 92 tests passed.
+## Longer dialogue pilot · prepared offline
+
+Private `datasets/ghost_9b_depth_v2/` combines the five v1 examples with
+seven new dialogues. All 48 replies across eight source families have a
+216-word median. Eighteen are at most 60 words, fifteen are 250–267.
+Only two are 61–199. Keep these separate from expanded. Its 639 replies
+have a median of 30. Agent curation in `SOURCE_REVIEW.json` checked original
+blocks and speaker roles. Seven holdout exclusions verified. The reader
+and input ZIP are under `delivery/trotsky-9b-depth-*`.
+
+The old 1,024-token trainer rejects ten dialogues. The separate
+`scripts/depth_training.py` replays full histories with generation prefixes
+and averages loss over each dialogue’s answer tokens. Maximum 1,341 of
+1,536 tokens. All 8,417 targets including EOS verified. CPU synthetic loss
+matched the dense masked calculation. 96 tests passed. No GPU fit evidence.
 
 ## Pending work
 
-Build a separately balanced set with varied turn lengths and positions,
-including more 250–300 word arguments. Preserve brief corrections. Validate
-training context and freeze fresh comparisons before any authorized pilot.
-Do not append blindly or resume training automatically.
+Weight edits failed transfer or introduced errors. More decoding room
+and explicit length guidance still yielded short answers. A small isolated
+continuation would test whether longer supervised examples change behavior.
+Training stays paused. No job submitted. The proposed 12-update pass at
+2e-5 and two fresh standalone chats (five replies per arm, 512-token cap)
+are frozen in `evaluation/ghost_9b_depth_pilot_v1/`. Before an authorized
+pilot, check peak memory on the longest example. Compare the reloaded
+candidate to expanded with labels concealed. Require fresh confirmation
+under the frozen rubric before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

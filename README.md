@@ -4,7 +4,23 @@ A fictional present-day Trotsky chatbot. It separates the historical record, dat
 modern evidence, and imagined interpretation. Source packets retain the speaker,
 date, context, and uncertainty.
 
-## Run locally
+## Local adapter preview
+
+Extract the private `delivery/trotsky-qwen3.5-9b-chat-preview-v1.zip` and
+follow its README for the Python dependencies. On Linux with NVIDIA CUDA,
+run these commands from the extracted directory.
+
+```sh
+python local_chat.py --check
+python local_chat.py --fetch-base  # first start, if the pinned base is missing
+python local_chat.py               # offline with the cached base
+```
+
+Use `/reset` to clear history and `/quit` to exit. This experimental package
+contains the unchanged expanded adapter and original persona. It needs no
+endpoint or corpus. Expect factual errors, missed corrections and repetition.
+
+## Research workbench
 
 The workbench uses Python 3.10+ and the private source snapshot at
 `evaluation/ghost_reviewed_coverage_v3/`.

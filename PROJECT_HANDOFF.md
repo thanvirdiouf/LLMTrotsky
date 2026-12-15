@@ -226,9 +226,23 @@ has run inference. No base weights downloaded here.
 
 ## Pending work
 
+Private `thanvirdiouf/trotsky-9b-depth-v1/1` queued at 18:44 IST on
+15 December. Pulled cells match plan `c3fd15aef3a2f363`. Never resubmit.
+Estimate 18:51–19:10 IST allowing 4–8 min setup, 2–9 min generation and
+up to 8 min queueing. One-hour cap. After completion use
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth.py collect`.
+Review masked `evaluation/runs/ghost_9b_depth_v1/review.json` against
+`evaluation/ghost_9b_depth_v1/rubric.json` before revealing labels.
+Same expanded adapter, two fresh dialogues per arm, 512 tokens per reply.
+Only the candidate requests developed answers. All five turns count toward
+the requested 200–300 word median, including one short request.
+92 tests and simulated replay passed. No preview changes or training.
+The old 256-token cap was too low for all 80 nonoverlapping 250-word
+samples of concatenated training replies (275–318 tokens including EOS).
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
-without execution. Pulled cells match `ghost_9b_interactive_v1`. No pending
-GPU job. Gradio runs locally on 7860 using the official Kaggle Jupyter
+without execution. Pulled cells match `ghost_9b_interactive_v1`.
+Gradio runs locally on 7860 using the official Kaggle Jupyter
 connection. No public tunnel. 90 tests passed. Tested the UI, mock worker
 and a real local Jupyter round trip with fake generation. Next verify live
 connection, continuity and reset once the user enters the temporary VS Code

@@ -137,26 +137,28 @@ the end token. Lower is better. Private review in
 
 ## Pending work
 
-No job pending. Training paused for approval. Weight edits sometimes reduced
-repetition but failed to prevent inventions even on familiar questions.
-The next test asks whether direct supervision can teach the adapter to
-withhold an uncertain detail while answering the supported part.
+Private `thanvirdiouf/trotsky-9b-calibration-pilot-v1/1` submitted once at
+13:36 IST on 15 December after 30061a2. Never resubmit. Estimate 13:42–14:51
+IST allowing up to an hour of queueing. Recent ten-reply runs took around
+five minutes. Allow 6–15 minutes here for setup, extra loads and training.
+Execution cap 3600 seconds on a free T4.
 
-- Offline plan `evaluation/ghost_9b_calibration_pilot_v1/protocol.json`
-  (88e31c56). Recheck with `.venv-tokenizer/bin/python training/ghost_9b_v1/plan_calibration.py`.
-  Agent reviewed six existing source triplets covering uncertain recall,
-  answerable controls and supplied text. All 18 single-turn prefixes match
-  inference. 672 supervised tokens. No release families.
-- Proposed single private free Kaggle T4 run, one hour maximum. Continue
-  a separate copy of expanded for 18 LoRA updates at 2e-5. Keep the pinned
-  base frozen. Build and verify a separate continuation notebook after
-  approval. The old trainer initializes a new adapter.
-- Compare reference and reloaded candidate on two new standalone dialogues
-  (ten replies total). Different works from the 18 examples, familiar to
-  expanded. Keep sources for grading, rubric and key local. Grade before
-  unmasking. Require both openings correct, more full turns, no inventions,
-  blanket refusals, repetition, omissions or axis regression before further
-  testing. No promotion. Local inference unverified.
+- Weight edits failed to prevent inventions. The user approved this one
+  test of withholding unsupported details while answering the rest. Continue
+  a separate copy of expanded for 18 updates at 2e-5. Frozen base. No further
+  training or promotion. Local inference unverified.
+- Plan `evaluation/ghost_9b_calibration_pilot_v1/protocol.json` (88e31c56),
+  notebook 976ebea2, manifest 046762f5. Six agent-reviewed triplets, 672
+  supervised tokens. Matching chat prefixes. No release families. Eleven
+  adapter tests and synthetic collector preflight passed.
+- On completion run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_calibration.py collect`.
+  Check update log, reference and candidate tensors, prompts and completion.
+  Grade the run’s masked `review.json` against the plan’s `rubric.json`
+  before opening the key. Save `SOURCE_REVIEW.json` under the run.
+  Two standalone dialogues per arm on different works from the 18 examples,
+  familiar to expanded. Require correct openings, more full turns and no
+  integrity, refusal, repetition, completion or axis regression before
+  further testing. Keep the reference unchanged.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -100,23 +100,28 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   half strength on museum coverage (2/5 full). It invented a 1933 letter
   and rejection tally, repeating them in later replies. No full heritage
   turns. Unblinded agent review. End spectral edits and strength sweeps.
+- Demonstration v1 verified ten finished replies and restoration. Two
+  unrelated examples at half strength produced no full heritage turn and
+  one full museum turn versus zero and two without examples. The model
+  invented 15,000 rejections again. No blanket refusals, verbatim loops or
+  direct leakage. End prompt retries here. Unblinded development review.
 
 ## Pending work
 
-Weight edits reduced repetition but never made unsupported historical counts
-reliable. Keep full expanded as reference. Test whether two unrelated examples
-of qualified recall and premise correction in the system prompt can improve
-standalone answers at fixed half strength. No additional training.
+Weight edits helped repetition but none established reliable recall. Keep
+expanded unchanged. Training stays paused. Before proposing it, distinguish
+failure to retain supervised facts from failure to handle new wording.
+Only the latter directly supports adding variants of familiar questions.
 
-Private `thanvirdiouf/trotsky-9b-demonstration-v1/1` submitted 05:52 IST
-15 December. Never resubmit. Estimate 05:57–07:04 IST if allocated within
+Private `thanvirdiouf/trotsky-9b-retention-v1/1` submitted 06:54 IST
+15 December. Never resubmit. Estimate 06:59–08:06 IST if allocated within
 one hour, 5–12 minutes after startup. Queue may take longer. Cap one hour.
-Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_demonstration.py collect`.
-Verify prompt replay, half-strength edits and restoration, then grade both
-chats against `evaluation/ghost_9b_demonstration_v1/rubric.json` and cached
-half controls. Only the persona suffix differs. Check deferral and example
-leakage. Stop this prompt approach on these cases if it fails. No promotion.
-Local inference unverified. No working NVIDIA driver or cached base.
+Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_retention.py collect`.
+Verify both edit receipts and prompts. Score masked transcripts against
+`evaluation/ghost_9b_retention_v1/rubric.json` before opening the key.
+Two exact expanded training openings, two paraphrases and a count challenge
+in independent chats. These are exposure diagnostics, never release tests.
+No new edits or promotion. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

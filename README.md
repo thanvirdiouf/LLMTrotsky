@@ -20,6 +20,16 @@ Use `/reset` to clear history and `/quit` to exit. This experimental package
 contains the unchanged expanded adapter and original persona. It needs no
 endpoint or corpus. Expect factual errors, missed corrections and repetition.
 
+For CPU use, extract `delivery/trotsky-qwen3.5-9b-gguf-lora-preview-v1.zip`.
+Its README includes a llama.cpp command and the required base revision.
+This is an adapter only. It needs a separate split-projection Qwen3.5-9B
+GGUF. Local inference is untested. Check the factors and optionally a
+single-file base layout with llama.cpp's gguf-py installed.
+
+```sh
+python scripts/verify_gguf_adapter.py delivery/trotsky-qwen3.5-9b-ghost-expanded.zip /path/to/trotsky-expanded-f32.gguf --base /path/to/base.gguf
+```
+
 ## Research workbench
 
 The workbench uses Python 3.10+ and the private source snapshot at

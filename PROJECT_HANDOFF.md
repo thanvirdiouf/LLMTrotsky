@@ -200,29 +200,31 @@ ownership and used 18 words but repeated disclaimers. Both rejected false
 attribution. Neither provided a vote-ready motion. End this comparison.
 Axis scores and review in `evaluation/runs/ghost_9b_roster_v1/`.
 
+## Private previews
+
+Private `thanvirdiouf/trotsky-9b-preview-v1/2` completed after fixing the
+missing parent in saved 1. Plan `75d79bae7c245014` verified archive, notebook,
+four completed prompts and reset replay on a Kaggle T4 with the base cached
+and HF_HUB_OFFLINE=1. Agent review gave two partial arguments and two full
+literal checks. It remembered Blue Finch and withheld it after reset but
+offered no concrete proposal. See `evaluation/runs/ghost_9b_preview_v2/SOURCE_REVIEW.json`.
+No further prompt, notes or roster retries. Training remains paused.
+
+Private `delivery/` ZIPs, SHA-256
+
+- `trotsky-qwen3.5-9b-chat-preview-v1.zip`
+  `303d6673954c96d58315113b6ba67d9fb284878a577917f1ff3b9fd5faadb53e`
+- `trotsky-qwen3.5-9b-gguf-lora-preview-v1.zip`
+  `e3d63b973019c382b0d6db7a97693f3c96142320e80fcb864e53d9422c27eaf8`
+
+Converted expanded with llama.cpp `2ce91a907516f72be176f3bd9eb39a578b033060`
+and pinned config only. Extracted GGUF passed checksums and all 496 factors
+matched after undoing head tiling. Local CUDA has 4 GiB. No matching base
+installed. Verify revision and split layout, then test CPU chat and a fresh
+process with a compatible base before any release. Neither local backend
+has run inference. No base weights downloaded here.
+
 ## Pending work
-
-Private `thanvirdiouf/trotsky-9b-preview-v1/1` failed during directory
-creation before loading a model. Reproduced the missing parent locally.
-Saved **version 2** on the same notebook (local `ghost_9b_preview_v2`)
-submitted 17:49 IST 15 December. Never resubmit either version. Estimate
-17:53–18:09 IST allowing 4–8 minutes for setup and four replies plus up
-to 12 minutes of queueing. One-hour cap on a free T4. Only the plan ID
-and directory creation changed. The corrected notebook passed four
-synthetic turns and reset replay from a missing parent. Three launcher
-tests passed. No GPU inference evidence yet.
-
-- Private `delivery/trotsky-qwen3.5-9b-chat-preview-v1.zip` adds a terminal
-  launcher to unchanged expanded. Archive SHA-256
-  `303d6673954c96d58315113b6ba67d9fb284878a577917f1ff3b9fd5faadb53e`.
-  All 84 tests passed. Local ZIP integrity, tamper rejection and synthetic
-  transcript with real tokenizer checked. Local GPU inference unverified.
-- Plan 75d79bae7c245014 caches the pinned public base on Kaggle then runs
-  the launcher with Hugging Face offline. Run
-  `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_preview_v2.py collect`.
-  Verify prompt replay and reset, then separately grade four displayed
-  replies against `evaluation/ghost_9b_preview_v2/rubric.json`. No release
-  claim from a hosted runtime smoke. Keep training paused.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

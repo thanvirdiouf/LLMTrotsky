@@ -17,6 +17,43 @@ except ModuleNotFoundError as exc:
 
 
 class GeometryTests(unittest.TestCase):
+    def test_gguf_base_layout(self):
+        from verify_gguf_adapter import check_base_layout
+        name = 'blk.0.attn_qkv.weight'
+        expected = {name: (4096, 8192)}
+        tensor = SimpleNamespace(name=name, shape=[4096, 8192])
+        reader = SimpleNamespace(tensors=[tensor], fields={
+            'general.architecture': SimpleNamespace(contents=lambda: 'qwen35')})
+        check_base_layout(reader, expected)
+        tensor.shape.reverse()
+        with self.assertRaisesRegex(ValueError, 'dimensions'):
+            check_base_layout(reader, expected)
+        tensor.name = 'blk.0.attn_qkv_gate.weight'
+        tensor.shape.reverse()
+        with self.assertRaisesRegex(ValueError, 'split base tensor'):
+            check_base_layout(reader, expected)
+
+    def test_gguf_value_head_order(self):
+        from verify_gguf_adapter import restore_hf_order
+        heads = np.arange(32 * 128 * 2).reshape(32, 128, 2)
+        order = np.r_[0:32:2, 1:32:2]
+        original = heads.reshape(-1, 2)
+        tiled = heads[order].reshape(-1, 2)
+        qk = -original - 1
+        for module, a, b, expected_a, expected_b in (
+            ('linear_attn.in_proj_qkv', qk.T, np.vstack([qk, tiled]),
+             qk.T, np.vstack([qk, original])),
+            ('linear_attn.in_proj_z', qk.T, tiled, qk.T, original),
+            ('linear_attn.in_proj_a', qk.T, heads[order, 0], qk.T, heads[:, 0]),
+            ('linear_attn.in_proj_b', qk.T, heads[order, 0], qk.T, heads[:, 0]),
+            ('linear_attn.out_proj', tiled.T, qk, original.T, qk),
+            ('self_attn.q_proj', tiled.T, tiled, tiled.T, tiled),
+        ):
+            with self.subTest(module=module):
+                ga, gb = restore_hf_order(module, a, b)
+                np.testing.assert_array_equal(ga, expected_a)
+                np.testing.assert_array_equal(gb, expected_b)
+
     def test_spectral_edit_matches_dense_svd(self):
         from adapter_spectrum import transform, apply
         rng = np.random.default_rng(27)

@@ -179,24 +179,35 @@ The instruction improved arithmetic (1/2 to 2/2) and made the apology
 more responsive but broke its one-sentence limit. Reject the instruction.
 See `evaluation/runs/ghost_9b_precision_v1/` for masked review and totals.
 
+## Reading notes
+
+Private `thanvirdiouf/trotsky-9b-companion-v1/1` verified ten replies.
+Masked agent review gave expanded five partial turns and the same adapter
+with 547 tokens of fixed notes four partial and one missing. Neither had
+a full historical answer. Both withheld an unsupported threshold and page
+number but misstated the forecast, overstated the autobiography evidence
+and repeated claims. Both assumed fear in otherwise respectful workplace
+advice. No cross-topic leakage, blanket refusals or truncation. End notes
+without transfer. See `evaluation/runs/ghost_9b_companion_v1/`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-companion-v1/1` submitted 14:50 IST on
-15 December. Never resubmit. Estimate 14:54–15:10 IST with 4–8 minutes
-after allocation plus up to 12 minutes queueing. Similar runs took around
-five minutes. Execution cap one hour on a free T4. No training.
+Private `thanvirdiouf/trotsky-9b-roster-v1/1` submitted around 15:05 IST
+15 December. Never resubmit. Estimate 15:11–15:27 IST, 6–10 minutes for
+setup, two loads and ten replies plus up to 12 minutes of queueing.
+Single-adapter comparisons took about five minutes. One-hour execution cap.
 
-- Frozen plan 7bf4dfcc8eae8b63 compares expanded with its original prompt
-  against the same adapter plus 547 tokens of fixed reading notes. One
-  paraphrase per development work, frozen before writing the questions.
-  No retrieval. This measures assisted chat, not standalone memory.
-  See `evaluation/ghost_9b_reading_notes_v1/`. Eleven adapter tests passed.
-- Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_companion.py collect`.
-  Grade masked transcripts against `evaluation/ghost_9b_companion_v1/rubric.json`
-  before opening the key. First protocol input is the reference. Check
-  omissions, attribution, uncertainty, empathy and cross-topic leakage.
-  Success would warrant a transfer check on omitted details and unrelated
-  conversation only. No promotion. Local inference unverified.
+- In the archived expanded comparison the earlier 50-update adapter produced
+  longer replies (median 68 vs 32 tokens). Test whether it handles a sustained
+  objection better. Plan d590fb999100fc2b holds the original persona fixed
+  across five fresh workplace turns per adapter. No notes or passages.
+- Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_roster.py collect`.
+  Grade masked transcripts against `evaluation/ghost_9b_roster_v1/rubric.json`
+  before opening the key. First input expanded, second archived 1e-4.
+  No credit for length. Follow the frozen rule before testing another case.
+  No causal claim or promotion. Eleven adapter tests passed.
+- Training paused. Preserve release families and private sources. Local
+  inference remains unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

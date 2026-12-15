@@ -202,21 +202,26 @@ Axis scores and review in `evaluation/runs/ghost_9b_roster_v1/`.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-preview-v1/1` submitted 15:22 IST on
-15 December. Never resubmit. Estimate 15:26–15:42 IST allowing 4–8 minutes
-for setup and four replies plus up to 12 minutes in queue. Comparable
-ten-reply runs took about five minutes. One-hour cap on a free T4.
+Private `thanvirdiouf/trotsky-9b-preview-v1/1` failed during directory
+creation before loading a model. Reproduced the missing parent locally.
+Saved **version 2** on the same notebook (local `ghost_9b_preview_v2`)
+submitted 17:49 IST 15 December. Never resubmit either version. Estimate
+17:53–18:09 IST allowing 4–8 minutes for setup and four replies plus up
+to 12 minutes of queueing. One-hour cap on a free T4. Only the plan ID
+and directory creation changed. The corrected notebook passed four
+synthetic turns and reset replay from a missing parent. Three launcher
+tests passed. No GPU inference evidence yet.
 
 - Private `delivery/trotsky-qwen3.5-9b-chat-preview-v1.zip` adds a terminal
   launcher to unchanged expanded. Archive SHA-256
   `303d6673954c96d58315113b6ba67d9fb284878a577917f1ff3b9fd5faadb53e`.
   All 84 tests passed. Local ZIP integrity, tamper rejection and synthetic
   transcript with real tokenizer checked. Local GPU inference unverified.
-- Plan c2becd98a89fd594 caches the pinned public base on Kaggle then runs
+- Plan 75d79bae7c245014 caches the pinned public base on Kaggle then runs
   the launcher with Hugging Face offline. Run
-  `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_preview.py collect`.
+  `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_preview_v2.py collect`.
   Verify prompt replay and reset, then separately grade four displayed
-  replies against `evaluation/ghost_9b_preview_v1/rubric.json`. No release
+  replies against `evaluation/ghost_9b_preview_v2/rubric.json`. No release
   claim from a hosted runtime smoke. Keep training paused.
 
 The v18 conversation trial retrieved all five intended packets. All factual

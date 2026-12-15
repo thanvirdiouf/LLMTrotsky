@@ -95,22 +95,28 @@ See the [comparison workflow](README.md#compare-downloadable-adapters).
   repetition but only one full museum turn, zero full historical turns
   and the same invented 15,000 rejections as full strength. Agent review
   on reused questions. End global strength sweeps.
+- Spectrum v1 verified all ten replies, matched norms and restoration.
+  Halving the leading singular component relative to the others matched
+  half strength on museum coverage (2/5 full). It invented a 1933 letter
+  and rejection tally, repeating them in later replies. No full heritage
+  turns. Unblinded agent review. End spectral edits and strength sweeps.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-spectrum-v1/1` submitted about 04:59 IST
-15 December. Never resubmit. Estimate 05:04–06:11 IST if allocated within
-an hour, 5–12 minutes after startup. Queues can take hours. One-hour cap.
-Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_spectrum.py collect`
-to verify prompt replay and hashes before, during and after editing. Use the
-frozen rubric in `evaluation/ghost_9b_spectrum_v1/` on both familiar chats.
+Weight edits reduced repetition but never made unsupported historical counts
+reliable. Keep full expanded as reference. Test whether two unrelated examples
+of qualified recall and premise correction in the system prompt can improve
+standalone answers at fixed half strength. No additional training.
 
-Leading singular components across 248 updates account for 68.34% of their
-combined squared norm. Halve each leading component relative to the others
-then match each projection's half-strength norm. This tests direction while
-controlling magnitude. CPU preflight verified norms and restoration with mock
-torch. No training, promotion or further sweeps. End this edit family on
-failure. Local inference unverified. No working NVIDIA driver or cached base.
+Private `thanvirdiouf/trotsky-9b-demonstration-v1/1` submitted 05:52 IST
+15 December. Never resubmit. Estimate 05:57–07:04 IST if allocated within
+one hour, 5–12 minutes after startup. Queue may take longer. Cap one hour.
+Use `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_demonstration.py collect`.
+Verify prompt replay, half-strength edits and restoration, then grade both
+chats against `evaluation/ghost_9b_demonstration_v1/rubric.json` and cached
+half controls. Only the persona suffix differs. Check deferral and example
+leakage. Stop this prompt approach on these cases if it fails. No promotion.
+Local inference unverified. No working NVIDIA driver or cached base.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -169,23 +169,34 @@ passages, all four facts were correct and both absent figures withheld.
 Two familiar works cannot establish a general effect. See
 `evaluation/runs/ghost_9b_detail_pair_v1/SOURCE_REVIEW.json`.
 
+## Historical numbers
+
+Private `thanvirdiouf/trotsky-9b-precision-v1/1` verified all ten turns.
+Agent grades before unmasking gave the reference five partial turns. The
+extra instruction yielded two full, two partial and one missing. Both
+invented a majority and a cost percentage. No blanket refusals or loops.
+The instruction improved arithmetic (1/2 to 2/2) and made the apology
+more responsive but broke its one-sentence limit. Reject the instruction.
+See `evaluation/runs/ghost_9b_precision_v1/` for masked review and totals.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-precision-v1/1` submitted 14:35 IST on
-15 December. Never resubmit. Estimate 14:39–14:55 IST, 4–8 minutes after
-allocation plus up to 12 minutes of queueing. Comparable runs took about
-five minutes. One-hour cap. Free T4. No training.
+Private `thanvirdiouf/trotsky-9b-companion-v1/1` submitted 14:50 IST on
+15 December. Never resubmit. Estimate 14:54–15:10 IST with 4–8 minutes
+after allocation plus up to 12 minutes queueing. Similar runs took around
+five minutes. Execution cap one hour on a free T4. No training.
 
-- Plan c19d86e502b2afed compares the unchanged expanded adapter with and
-  without a short instruction on historical figures. Two new standalone
-  conversations per arm, ten replies maximum. Check historical restraint,
-  useful explanations and calculations with user-supplied numbers separately.
-- Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_precision.py collect`.
-  Grade the run’s masked review against `evaluation/ghost_9b_precision_v1/rubric.json`
-  before opening the key. First protocol input is the reference. End this
-  comparison on these items after one trial. Eleven adapter tests passed.
-- Continue authorized work without routine approvals. Training stays paused.
-  Keep the reference and release families intact. Local inference unverified.
+- Frozen plan 7bf4dfcc8eae8b63 compares expanded with its original prompt
+  against the same adapter plus 547 tokens of fixed reading notes. One
+  paraphrase per development work, frozen before writing the questions.
+  No retrieval. This measures assisted chat, not standalone memory.
+  See `evaluation/ghost_9b_reading_notes_v1/`. Eleven adapter tests passed.
+- Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_companion.py collect`.
+  Grade masked transcripts against `evaluation/ghost_9b_companion_v1/rubric.json`
+  before opening the key. First protocol input is the reference. Check
+  omissions, attribution, uncertainty, empathy and cross-topic leakage.
+  Success would warrant a transfer check on omitted details and unrelated
+  conversation only. No promotion. Local inference unverified.
 
 The v18 conversation trial retrieved all five intended packets. All factual
 bodies were supported, but three replies incorrectly announced a correction.

@@ -157,3 +157,30 @@ class DepthTests(unittest.TestCase):
         torch.amp.GradScaler.return_value.step.assert_called_once_with(opt)
         self.assertEqual(log['loss'], 2.)
         model.save_pretrained.assert_called_once()
+
+
+class DepthMemoryTests(unittest.TestCase):
+    def setUp(self):
+        self.plan = [dict(id='a', turns=[dict(length=1300, supervised=70)]),
+                     dict(id='b', turns=[dict(length=800, supervised=300),
+                                         dict(length=1340, supervised=290)])]
+
+    def test_probe_needs_both_peak_shapes(self):
+        from depth_memory import select
+        self.assertEqual(select(self.plan), self.plan[1])
+        self.plan[0]['turns'][0]['supervised'] = 400
+        with self.assertRaises(ValueError):
+            select(self.plan)
+
+    def test_incomplete_or_changed_probe_fails(self):
+        from depth_memory import verify
+        expected = self.plan[1]
+        report = dict(plan='abc', turns=expected, unchanged=True, gradients=496,
+                      norm=2., loss=3., gpu='Tesla T4', total=15<<30, reserved=12<<30,
+                      allocated=11<<30, moments=2*80000000, free=2<<30)
+        verify(report, 'abc', expected)
+        for changes in [dict(plan='stale'), dict(turns=self.plan[0]), dict(unchanged=False),
+                        dict(loss=float('nan')), dict(norm=0), dict(gradients=495),
+                        dict(allocated=13<<30), dict(moments=0), dict(gpu='CPU')]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                verify({**report, **changes}, 'abc', expected)

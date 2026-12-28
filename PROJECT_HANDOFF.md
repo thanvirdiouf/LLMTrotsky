@@ -258,12 +258,25 @@ matched the dense masked calculation. 96 tests passed. No GPU fit evidence.
 Weight edits failed transfer or introduced errors. More decoding room
 and explicit length guidance still yielded short answers. A small isolated
 continuation would test whether longer supervised examples change behavior.
-Training stays paused. No job submitted. The proposed 12-update pass at
+Training stays paused. The proposed 12-update pass at
 2e-5 and two fresh standalone chats (five replies per arm, 512-token cap)
 are frozen in `evaluation/ghost_9b_depth_pilot_v1/`. Before an authorized
 pilot, check peak memory on the longest example. Compare the reloaded
 candidate to expanded with labels concealed. Require fresh confirmation
 under the frozen rubric before packaging.
+
+Private `thanvirdiouf/trotsky-9b-depth-memory-v1/1` queued 02:19 IST
+29 December 2026. Saved cells match `ghost_9b_depth_memory_v1`. Never
+resubmit. Estimate 02:25–02:39 IST for 4–8 minutes of setup, 1–3 for
+four forward/backward passes and up to 9 minutes of queueing. Cap 45 min.
+No optimizer step. Two moment buffers approximate AdamW storage. The
+probe checks the longest context and largest target in one dialogue.
+98 tests passed. On completion download only `depth_memory.json` from
+saved version 1 into `evaluation/runs/ghost_9b_depth_memory_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_memory.py verify`.
+Review memory margin, gradients and unchanged weights before considering
+the pilot. A pass cannot establish optimizer fit or response quality.
+Kaggle MCP timed out on IPv6. The official CLI worked over IPv4.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

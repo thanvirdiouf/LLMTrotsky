@@ -291,25 +291,32 @@ a substantive fourth or fifth reply. Agent curation checked source roles,
 certainty and seven holdout exclusions. The 108 replies have a 202-word
 median, including 40 of at most 60 words. All 17,140 target tokens replayed.
 
-Pilot v2 starts from expanded. It uses one pass of 24 updates at 2e-5
-with the same trainer, persona and 512-token reply limit. Compare against
-expanded on two new conversations. A different order and more updates
-prevent isolating the effect of the new examples. All 100 tests passed.
-The collector replayed a synthetic comparison and rejected five corrupt logs.
+Private `thanvirdiouf/trotsky-9b-depth-pilot-v2/1` verified 24 updates
+from expanded at 2e-5, all 496 changed tensors and ten completed replies.
+No truncations, skips, private or empty replies. Execution took 16.7 minutes.
+Peak T4 allocation was 8.75 GiB and reservation was 10.23 GiB.
+Agent grades before revealing labels, each axis out of four.
+
+| Adapter | Median words | Full / partial / missing | Voice | Reasoning | Continuity | Usefulness | Integrity |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Expanded | 42 | 1 / 3 / 1 | 1 | 1 | 2 | 2 | 2 |
+| Pilot v2 | 100 | 0 / 3 / 2 | 2 | 2 | 0 | 2 | 2 |
+
+Pilot v2 exceeded the twelve-word limit, proposed a non-driver as a taxi
+driver and disregarded anonymity. Neither passed the attribution task.
+No blanket refusals or repeated answers. Keep expanded. New questions,
+order and update count prevent isolating the effect of the examples.
+See `evaluation/runs/ghost_9b_depth_pilot_v2/SOURCE_REVIEW.json` and
+`unmasked.json`. Never resubmit.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-pilot-v2/1` queued at 14:32 IST
-on 29 December 2026. Saved cells match `ghost_9b_depth_pilot_v2`.
-Never resubmit. Estimate 14:47 to 15:47 IST. Allow 15 to 25 minutes
-for setup, training and comparison, plus up to 50 minutes in queue.
-Pilot v1 took 11.3 minutes to execute with half the updates. Cap 45 minutes.
-
-Download only `depth_pilot/*` from saved 1 into
-`evaluation/runs/ghost_9b_depth_pilot_v2/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_pilot_v2.py collect`.
-Grade masked `review.json` against `evaluation/ghost_9b_depth_pilot_v2/rubric.json`
-before reading the key. Require fresh confirmation before packaging.
+Test whether starting from expanded carries over its short replies.
+Compare the saved v2 adapter to a fresh rank-eight LoRA trained on the
+same 24 dialogues in the same order. Keep the optimizer, learning rate,
+persona and reply cap fixed. Verify the fresh factors before training.
+All 103 tests passed. A synthetic replay rejected the wrong starting hash.
+Any favorable result needs fresh confirmation against expanded.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

@@ -115,3 +115,68 @@ class GeometryTests(unittest.TestCase):
                     self.assertNotEqual(receipt['edited'], receipt['before'])
                     raise RuntimeError('interrupted')
             self.assertEqual(receipt['before'], receipt['restored'])
+
+
+class DepthInitializationTests(unittest.TestCase):
+    def test_fresh_start_depends_only_on_shape_and_seed(self):
+        from depth_initialization import initial_factors, fingerprint
+        shapes = {f'{layer}.lora_{part}.weight': shape for layer in ('a', 'b')
+                  for part, shape in [('A', (8, 16)), ('B', (12, 8))]}
+        first = dict(initial_factors(shapes))
+        again = dict(initial_factors(dict(reversed(list(shapes.items())))))
+        self.assertEqual(fingerprint(first), fingerprint(again))
+        self.assertEqual(set(first), set(shapes))
+        for name, x in first.items():
+            self.assertEqual(x.shape, shapes[name])
+            self.assertEqual(x.dtype, np.float32)
+            if 'lora_A' in name:
+                self.assertGreater(np.abs(x).max(), 0)
+                self.assertLessEqual(np.abs(x).max(), .25)
+            else:
+                self.assertFalse(x.any())
+        self.assertFalse(np.array_equal(first['a.lora_A.weight'], first['b.lora_A.weight']))
+        again['a.lora_B.weight'][0,0] = 1
+        self.assertNotEqual(fingerprint(first), fingerprint(again))
+
+    def test_reject_unpaired_wrong_rank_or_non_adapter_keys(self):
+        from depth_initialization import initial_factors
+        a, b = 'q.lora_A.weight', 'q.lora_B.weight'
+        for shapes in ({}, {a:(8,4)}, {a:(8,4), b:(4,7)}, {a:(8,4),b:(4,8),'bias':(4,)}):
+            with self.assertRaises(ValueError):
+                list(initial_factors(shapes))
+
+    def test_readback_detects_a_stale_control_factor(self):
+        from depth_initialization import initial_factors, fingerprint, reset_adapter
+
+        class Factor:
+            requires_grad, dtype, device = True, np.float32, 'cuda:0'
+
+            def __init__(self, shape):
+                self.shape = shape
+                self.value = np.ones(shape, dtype=self.dtype)
+
+            def copy_(self, value):
+                self.value[:] = value
+
+            def detach(self):
+                return self
+
+            def cpu(self):
+                return self
+
+            def numpy(self):
+                return self.value
+
+        shapes = {f'{i}.lora_{part}.weight': shape for i in range(248)
+                  for part, shape in [('A', (8, 2)), ('B', (3, 8))]}
+        params = {k.replace('.weight', '.default.weight'): Factor(v) for k,v in shapes.items()}
+        model = SimpleNamespace(named_parameters=params.items)
+        torch = SimpleNamespace(float32=np.float32, no_grad=nullcontext, from_numpy=lambda x: x)
+        expected = fingerprint(dict(initial_factors(shapes)))
+        with patch.dict(sys.modules, torch=torch):
+            self.assertEqual(reset_adapter(model, expected), expected)
+            stale = params['8.lora_B.default.weight']
+            stale.value.fill(1)
+            stale.copy_ = lambda _: None
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                reset_adapter(model, expected)

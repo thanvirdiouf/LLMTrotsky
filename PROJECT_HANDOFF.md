@@ -237,7 +237,7 @@ inventions or needless refusals observed. End this comparison. See
 `evaluation/runs/ghost_9b_depth_v1/SOURCE_REVIEW.json` and `unmasked.json`.
 Keep the reference. No training, promotion or pending batch job.
 
-## Longer dialogue pilot · prepared offline
+## Longer dialogue pilot
 
 Private `datasets/ghost_9b_depth_v2/` combines the five v1 examples with
 seven new dialogues. All 48 replies across eight source families have a
@@ -267,15 +267,21 @@ remain untested. Replay with
 ## Pending work
 
 Weight edits failed transfer or introduced errors. More decoding room
-and explicit length guidance still yielded short answers. A small isolated
-continuation would test whether longer supervised examples change behavior.
-Training stays paused. The proposed 12-update pass at
-2e-5 and two fresh standalone chats (five replies per arm, 512-token cap)
-are frozen in `evaluation/ghost_9b_depth_pilot_v1/`. All 13 protocol
-file hashes matched and 10 focused tests passed. With training approval,
-measure actual AdamW peaks, verify all 12 updates and compare the reloaded
-candidate to expanded with labels concealed. Require fresh confirmation
-under the frozen rubric before packaging.
+and explicit length guidance still yielded short answers. The user approved
+training. Private `thanvirdiouf/trotsky-9b-depth-pilot-v1/1` queued at
+12:24 IST on 29 December 2026. Never resubmit. Saved cells match local
+`ghost_9b_depth_pilot_v1`. Estimate 12:34–13:14 IST, allowing 0–30 minutes
+in queue and 10–20 for setup, 12 updates at 2e-5 and ten replies. The
+shorter calibration pilot ran in 7.7 minutes. Execution cap 45 minutes.
+
+All 100 tests passed. The collector also passed a synthetic replay. On
+completion download only `depth_pilot/*` from saved 1 to
+`evaluation/runs/ghost_9b_depth_pilot_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_pilot.py collect`.
+Review actual AdamW memory and masked `review.json` against the frozen
+`evaluation/ghost_9b_depth_pilot_v1/rubric.json` before revealing labels.
+Compare five standalone turns per arm including brevity, 512 tokens each.
+Keep expanded unchanged. Require fresh confirmation before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

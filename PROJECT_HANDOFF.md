@@ -309,22 +309,34 @@ order and update count prevent isolating the effect of the examples.
 See `evaluation/runs/ghost_9b_depth_pilot_v2/SOURCE_REVIEW.json` and
 `unmasked.json`. Never resubmit.
 
-## Cancelled comparison
+## Fresh adapter comparison
 
 Kaggle reported `CANCEL_ACKNOWLEDGED` for private
 `thanvirdiouf/trotsky-9b-depth-start-v1/1` on 29 December 2026.
-Never resubmit. The frozen notebook runs the pilot v2 control before
+The frozen notebook runs the pilot v2 control before
 training a fresh LoRA on the same 24 dialogues. Kaggle listed only
 `reference/answers.jsonl` (892 bytes). The download was empty. No control
 receipt, training log, or candidate was available. No grades or inference
 about short replies. The log gives no cancellation reason. The same
 Pillow warning appeared in successful runs.
 
-The input check still passes. Keep the archive, questions, and masked key in
-`ghost_9b_depth_start_v1` intact. The reminder is retired. Leave the job
-stopped. The effect of the starting weights remains unresolved.
+The user requested a restart. The cancelled files are preserved by hash
+under `evaluation/runs/ghost_9b_depth_start_v1/cancelled_saved1/`.
 
 ## Pending work
+
+Private `thanvirdiouf/trotsky-9b-depth-start-v1/2` queued at 03:06 IST
+on 30 December 2026. All three cells match the frozen inputs. Eight
+focused tests passed. Never duplicate this submission. Estimate 03:21 to
+04:51 IST based on pilot v2's 16.7 minutes of execution, allowing 15 to
+25 minutes of work and up to 80 minutes in queue. Execution cap 45 minutes.
+
+Download only `depth_pilot/*` from saved 2 into
+`evaluation/runs/ghost_9b_depth_start_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_start.py collect`.
+Grade masked replies against the frozen rubric before revealing labels.
+Compare the fresh LoRA to pilot v2. Confirm any success against expanded
+on new dialogues before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

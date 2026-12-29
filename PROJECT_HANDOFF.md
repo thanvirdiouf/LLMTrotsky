@@ -281,13 +281,23 @@ a seat allocation rule. Neither authenticated the line or refused outright.
 Reject depth and retain expanded. Never resubmit. See masked grades and
 totals in `evaluation/runs/ghost_9b_depth_pilot_v1/`. 12 focused tests passed.
 
-## Pending work
+## Paired dialogues
 
-Prioritize changing a recommendation when a premise changes. Pair similar
-openings with different follow-up facts requiring different decisions.
-Test late substantive turns too. The pilot training medians were 224,
-213.5 and 228.5 words on turns 1–3 but only 25.5 and 21.5 on turns 4–5
-(ten and two examples). This imbalance does not explain the short openings.
+Pilot v1 repeated advice after a correction. Its training replies had
+medians of 25.5 words on turn four and 21.5 on turn five. Private
+`datasets/ghost_9b_depth_v3/` keeps the twelve originals and adds six
+pairs with different facts. Each new dialogue includes five turns and
+a substantive fourth or fifth reply. Agent curation checked source roles,
+certainty and seven holdout exclusions. The 108 replies have a 202-word
+median, including 40 of at most 60 words. All 17,140 target tokens replayed.
+
+Pilot v2 starts from expanded. It uses one pass of 24 updates at 2e-5
+with the same trainer, persona and 512-token reply limit. Compare against
+expanded on two new conversations. A different order and more updates
+prevent isolating the effect of the new examples. All 100 tests passed.
+The collector replayed a synthetic comparison and rejected five corrupt logs.
+
+## Pending work
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

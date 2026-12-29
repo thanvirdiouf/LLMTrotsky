@@ -79,12 +79,15 @@ With the private corpus, tokenizer and frozen inputs present, run these
 offline checks from the project root. They start no training or uploads.
 
 ```sh
-.venv-tokenizer/bin/python datasets/ghost_9b_depth_v2/build.py
-.venv-tokenizer/bin/python evaluation/ghost_9b_depth_pilot_v1/package.py
+.venv-tokenizer/bin/python datasets/ghost_9b_depth_v3/build.py
+.venv-tokenizer/bin/python evaluation/ghost_9b_depth_pilot_v2/package.py
+.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_pilot_v2.py check
 ```
 
-Read the dialogues in `delivery/trotsky-9b-depth-dialogues-v2.md`.
-The pilot ZIP contains inputs and code. The preview weights are unchanged.
+Read the dialogues in `delivery/trotsky-9b-depth-dialogues-v3.md`.
+The last twelve form six pairs. Compare how the advice changes when
+ownership, consent or the evidence changes. The pilot ZIP contains inputs
+and code. The preview weights are unchanged.
 
 ## Compare downloadable adapters
 

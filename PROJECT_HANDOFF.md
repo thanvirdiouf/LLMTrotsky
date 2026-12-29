@@ -318,6 +318,15 @@ persona and reply cap fixed. Verify the fresh factors before training.
 All 103 tests passed. A synthetic replay rejected the wrong starting hash.
 Any favorable result needs fresh confirmation against expanded.
 
+Private `thanvirdiouf/trotsky-9b-depth-start-v1/1` queued 16:14 IST
+on 29 December 2026. Saved cells match `ghost_9b_depth_start_v1`.
+Never resubmit. Estimate 16:29 to 17:59 IST, allowing up to 80 minutes
+in queue and 15 to 25 minutes of execution based on pilot v2. Cap 45 minutes.
+Download `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_start_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_start.py collect`.
+Grade masked `review.json` against `evaluation/ghost_9b_depth_start_v1/rubric.json`
+before reading the key. The control is pilot v2, not the release reference.
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.
 Gradio runs locally on 7860 using the official Kaggle Jupyter

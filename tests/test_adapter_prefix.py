@@ -184,3 +184,32 @@ class DepthMemoryTests(unittest.TestCase):
                         dict(allocated=13<<30), dict(moments=0), dict(gpu='CPU')]:
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 verify({**report, **changes}, 'abc', expected)
+
+
+class DepthPilotTests(unittest.TestCase):
+    def test_require_exact_order_finite_gradients_and_measured_memory(self):
+        from depth_pilot import verify_training
+        plan = [dict(id=str(i)) for i in range(12)]
+        log = [dict(id=str(i), step=i+1, lr=2e-5, loss=2., norm=1.) for i in range(12)]
+        mem = dict(gpu='Tesla T4', total=15, allocated=9, reserved=10, free=4)
+        verify_training(plan, log, mem)
+        for bad in (log[:-1], log[::-1], log + log[:1]):
+            with self.assertRaises(ValueError):
+                verify_training(plan, bad, mem)
+        for change in (dict(step=2), dict(id='other'), dict(lr=1e-4),
+                       dict(loss=float('nan')), dict(norm=float('inf')), dict(norm=0)):
+            with self.assertRaises(ValueError):
+                verify_training(plan, [dict(log[0], **change)] + log[1:], mem)
+        for change in (dict(gpu='CPU'), dict(allocated=11), dict(reserved=16), dict(free=-1)):
+            with self.assertRaises(ValueError):
+                verify_training(plan, log, dict(mem, **change))
+
+    def test_preserve_short_turn_and_separate_incomplete_answers(self):
+        from depth_pilot import metrics
+        ok = dict(answer='very short', finished=True, private_channel=False)
+        result = metrics([ok, dict(ok, finished=False), dict(ok, answer=''),
+                          dict(ok, answer='', private_channel=True)])
+        self.assertEqual(result['median_words'], 2)
+        for key in ('complete', 'truncated', 'private', 'empty', 'skipped'):
+            self.assertEqual(result[key], 1)
+        self.assertFalse(result['length_target_met'])

@@ -62,16 +62,16 @@ condition. Present the analysis as a modern extrapolation.
 
 ## Weight-space experiments before further training
 
-Pause training while investigating the existing adapters. Measure the effective
-LoRA updates, compare global strength first, then test reversible edits to
-selected layers. Keep the pinned base and original adapters unchanged. Freeze
-the edit, controls, prompts and scoring rules before inference. Check the
-applied changes and restoration. Treat weight magnitude as a clue only.
+The weight-space comparison is complete. The user authorized training.
+Proceed with evidence-based 9B LoRA experiments on free private Kaggle
+without asking again for training approval. Keep the pinned base and original
+adapters unchanged. Freeze controls, prompts and scoring rules before each
+run. For reversible weight edits, check application and restoration.
+Treat weight magnitude as a clue only.
 
 Track repetition, instruction following, voice, empathy and false attribution.
 Confirm promising changes on fresh standalone dialogues before packaging.
-Document what the experiments resolved and why another training run would
-be necessary before resuming training.
+Record the result and the specific reason for each follow-up run.
 
 ## Keep working without waiting on Kaggle
 

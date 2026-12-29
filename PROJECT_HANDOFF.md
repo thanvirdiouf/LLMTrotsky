@@ -309,23 +309,22 @@ order and update count prevent isolating the effect of the examples.
 See `evaluation/runs/ghost_9b_depth_pilot_v2/SOURCE_REVIEW.json` and
 `unmasked.json`. Never resubmit.
 
+## Cancelled comparison
+
+Kaggle reported `CANCEL_ACKNOWLEDGED` for private
+`thanvirdiouf/trotsky-9b-depth-start-v1/1` on 29 December 2026.
+Never resubmit. The frozen notebook runs the pilot v2 control before
+training a fresh LoRA on the same 24 dialogues. Kaggle listed only
+`reference/answers.jsonl` (892 bytes). The download was empty. No control
+receipt, training log, or candidate was available. No grades or inference
+about short replies. The log gives no cancellation reason. The same
+Pillow warning appeared in successful runs.
+
+The input check still passes. Keep the archive, questions, and masked key in
+`ghost_9b_depth_start_v1` intact. The reminder is retired. Leave the job
+stopped. The effect of the starting weights remains unresolved.
+
 ## Pending work
-
-Test whether starting from expanded carries over its short replies.
-Compare the saved v2 adapter to a fresh rank-eight LoRA trained on the
-same 24 dialogues in the same order. Keep the optimizer, learning rate,
-persona and reply cap fixed. Verify the fresh factors before training.
-All 103 tests passed. A synthetic replay rejected the wrong starting hash.
-Any favorable result needs fresh confirmation against expanded.
-
-Private `thanvirdiouf/trotsky-9b-depth-start-v1/1` queued 16:14 IST
-on 29 December 2026. Saved cells match `ghost_9b_depth_start_v1`.
-Never resubmit. Estimate 16:29 to 17:59 IST, allowing up to 80 minutes
-in queue and 15 to 25 minutes of execution based on pilot v2. Cap 45 minutes.
-Download `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_start_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_start.py collect`.
-Grade masked `review.json` against `evaluation/ghost_9b_depth_start_v1/rubric.json`
-before reading the key. The control is pilot v2, not the release reference.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

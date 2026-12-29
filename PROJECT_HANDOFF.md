@@ -299,6 +299,18 @@ The collector replayed a synthetic comparison and rejected five corrupt logs.
 
 ## Pending work
 
+Private `thanvirdiouf/trotsky-9b-depth-pilot-v2/1` queued at 14:32 IST
+on 29 December 2026. Saved cells match `ghost_9b_depth_pilot_v2`.
+Never resubmit. Estimate 14:47 to 15:47 IST. Allow 15 to 25 minutes
+for setup, training and comparison, plus up to 50 minutes in queue.
+Pilot v1 took 11.3 minutes to execute with half the updates. Cap 45 minutes.
+
+Download only `depth_pilot/*` from saved 1 into
+`evaluation/runs/ghost_9b_depth_pilot_v2/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_pilot_v2.py collect`.
+Grade masked `review.json` against `evaluation/ghost_9b_depth_pilot_v2/rubric.json`
+before reading the key. Require fresh confirmation before packaging.
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.
 Gradio runs locally on 7860 using the official Kaggle Jupyter

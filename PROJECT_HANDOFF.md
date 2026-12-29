@@ -260,28 +260,34 @@ covered the largest target (306 tokens) and longest prefix plus target
 reference afterward. Loss 2.738, gradient norm 1.346 before clipping.
 Peak allocation was 8.76 GiB, peak reservation 9.18 GiB and 5.24 GiB
 was free at the end. This included 0.16 GiB of simulated AdamW moments.
-No optimizer step or generation. Actual optimizer fit and reply quality
-remain untested. Replay with
+The probe omitted optimizer updates and generation. Replay with
 `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_memory.py verify`.
+
+Private `thanvirdiouf/trotsky-9b-depth-pilot-v1/1` completed in 11.3 minutes
+of execution. Verified 12 AdamW updates at 2e-5, 496 changed tensors and
+reloaded candidate against expanded in two chats. T4 peak allocation/reservation 8.75/10.56 GiB.
+All ten replies finished within 512 tokens, none skipped, empty or private.
+Masked agent grades across two chats, each axis out of four, include the
+short request in the median.
+
+| Adapter | Median words | Full / partial / missing | Voice | Reasoning | Continuity | Usefulness | Integrity |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Expanded | 49 | 0 / 4 / 1 | 1 | 2 | 1 | 2 | 4 |
+| Depth | 59 | 0 / 3 / 2 | 1 | 1 | 0 | 1 | 3 |
+
+Both repeated advice after a correction. Depth confused whose cousin
+painted the mural. Its 216-word reply repeated a principle without giving
+a seat allocation rule. Neither authenticated the line or refused outright.
+Reject depth and retain expanded. Never resubmit. See masked grades and
+totals in `evaluation/runs/ghost_9b_depth_pilot_v1/`. 12 focused tests passed.
 
 ## Pending work
 
-Weight edits failed transfer or introduced errors. More decoding room
-and explicit length guidance still yielded short answers. The user approved
-training. Private `thanvirdiouf/trotsky-9b-depth-pilot-v1/1` queued at
-12:24 IST on 29 December 2026. Never resubmit. Saved cells match local
-`ghost_9b_depth_pilot_v1`. Estimate 12:34–13:14 IST, allowing 0–30 minutes
-in queue and 10–20 for setup, 12 updates at 2e-5 and ten replies. The
-shorter calibration pilot ran in 7.7 minutes. Execution cap 45 minutes.
-
-All 100 tests passed. The collector also passed a synthetic replay. On
-completion download only `depth_pilot/*` from saved 1 to
-`evaluation/runs/ghost_9b_depth_pilot_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_pilot.py collect`.
-Review actual AdamW memory and masked `review.json` against the frozen
-`evaluation/ghost_9b_depth_pilot_v1/rubric.json` before revealing labels.
-Compare five standalone turns per arm including brevity, 512 tokens each.
-Keep expanded unchanged. Require fresh confirmation before packaging.
+Prioritize changing a recommendation when a premise changes. Pair similar
+openings with different follow-up facts requiring different decisions.
+Test late substantive turns too. The pilot training medians were 224,
+213.5 and 228.5 words on turns 1–3 but only 25.5 and 21.5 on turns 4–5
+(ten and two examples). This imbalance does not explain the short openings.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

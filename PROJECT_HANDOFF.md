@@ -417,21 +417,38 @@ relationship and repeated 43 of 303 overlapping eight-word sequences in
 its final reply. No private, empty or blanket refusals. Neither qualifies.
 Keep expanded. See `evaluation/runs/ghost_9b_depth_roles_v1/unmasked.json`.
 
+## Repetition penalty
+
+Private `thanvirdiouf/trotsky-9b-depth-penalty-v1/1` verified in 7.7 minutes
+of execution. Same roles adapter, paired sampling on two fresh conversations.
+Masked implementing agent grades. Repeats count excess overlapping eight-word
+sequences within replies, including the truncated opening.
+
+| Output penalty | Complete | Median words | Repeats | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---:|---|
+| None | 2/5 | 150.5 | 101/747 | 0 / 2 / 3 | 1 / 0 / 1 / 1 / 1 |
+| 1.08 | 5/5 | 140 | 0/598 | 0 / 4 / 1 | 1 / 1 / 2 / 1 / 1 |
+
+Baseline truncated once and skipped two turns. No private, empty or
+blanket refusals. Both failed to respect translator anonymity. The penalty
+removed exact loops here but the model invented clinic events and missed
+the attribution question. Neither qualifies. Keep expanded.
+See `evaluation/runs/ghost_9b_depth_penalty_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-penalty-v1/1` queued 01:18 IST
-on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 01:28–02:38 IST from 10–20 minutes execution (sampling took 11)
-plus up to 60 minutes in queue. Execution cap 45 minutes.
+Private `thanvirdiouf/trotsky-9b-depth-base-v1/1` running at 02:20 IST on
+31 December 2026. Saved cells and private T4 verified. Never duplicate.
+Estimate 02:28–02:40 IST from 8–20 minutes including two model loads
+and up to ten replies. Execution cap 45 minutes.
 
-Same saved roles adapter, two fresh conversations, paired seeds and ten
-replies maximum. Test a 1.08 repetition penalty limited to the current
-reply against unchanged sampling. Count repeated eight-word windows as a
-diagnostic. All 103 tests passed. Simulated replay with the real tokenizer
-caught swapped settings. The notebook checks the real processor on startup.
+Check which failures persist on the pinned quantized base without LoRA.
+Compare with saved roles v1 on two fresh conversations. Both use the same
+tokenizer, persona, seeds and output-only 1.08 penalty. All 103 tests passed.
+Synthetic replay checked separate loads and rejected swapped settings.
 
-Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_penalty_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_penalty.py collect`.
+Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_base_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_base.py collect`.
 Grade masked replies before revealing labels. Confirm any gain against
 expanded on fresh conversations before packaging.
 

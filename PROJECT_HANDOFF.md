@@ -339,22 +339,40 @@ missed the school run and used 13 words for a 12-word request. Neither
 passed attribution or showed much empathy. No private or empty outputs.
 Keep expanded. See `evaluation/runs/ghost_9b_depth_start_v1/unmasked.json`.
 
+## Learning rate comparison
+
+Private `thanvirdiouf/trotsky-9b-depth-rate-v1/1` finished in 20 minutes
+of execution. Verified matching initialization, data and order, 24 updates,
+496 changed tensors, adapter reload and prompt replay. Peak allocation
+8.75 GiB, reserved 10.23 GiB. Agent graded before revealing labels.
+
+| Rate | Complete / 5 | Truncated / skipped | Median words | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---:|---|
+| 2e-5 | 2 | 1 / 2 | 230.5 | 0 / 2 / 3 | 1 / 2 / 1 / 1 / 0 |
+| 1e-4 | 0 | 2 / 3 | undefined | 0 / 0 / 5 | 2 / 1 / 0 / 0 / 1 |
+
+Neither reached the short request. Neither had empty or private replies.
+The lower rate invented an origin for the exhibition line. The higher
+rate looped on both openings and suggested a false credit. No blanket
+refusals. Neither qualifies. Keep expanded. See local
+`evaluation/runs/ghost_9b_depth_rate_v1/unmasked.json`.
+
 ## Pending work
 
-Test whether the fresh adapter learns the voice at 1e-4. Its update norm
-was 0.80 versus 11.17 for pilot v2, a clue only. Compare with saved fresh
-2e-5 on new chats. Identical initialization, data, order, 24 steps, persona,
-decoding and grading rule. Only the private experimental trainer requires
-1e-4. All 103 tests passed and the collector rejected the wrong rate.
+Private `thanvirdiouf/trotsky-9b-depth-sample-v1/1` queued 22:05 IST on
+30 December 2026. Saved cells and private T4 verified. Never duplicate.
+Estimate 22:15 to 23:50 IST allowing 10–25 minutes for setup and inference
+plus up to 80 minutes in queue. Execution cap 45 minutes.
 
-Private `thanvirdiouf/trotsky-9b-depth-rate-v1/1` queued 20:47 IST on
-30 December 2026. Saved cells match. Never duplicate. Estimate 21:02 to
-22:32 IST from 15 to 25 minutes of execution and up to 80 minutes in queue.
-Execution cap 45 minutes. Fetch `depth_pilot/*` from saved 1 into
-`evaluation/runs/ghost_9b_depth_rate_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_rate.py collect`.
-Grade masked replies before revealing labels. Confirm any success against
-expanded on fresh conversations before packaging.
+Test whether sampling reduces greedy loops on the same two adapters and
+questions. Temperature 0.7, top p 0.85, top k 20, paired turn seeds, ten
+replies maximum. The loader checks both adapters by hash. All 103 tests
+passed. Synthetic replay caught changed history in both arms. Fetch
+`dev_result/*` from saved 1 to `evaluation/runs/ghost_9b_depth_sample_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_sample.py collect`.
+Grade masked replies under the unchanged rule, then compare each arm with
+its greedy result. One draw on familiar questions only. Confirm any gain
+against expanded on fresh conversations before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

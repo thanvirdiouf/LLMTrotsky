@@ -396,24 +396,43 @@ separated workers from their own cooperative, credited the finder and
 missed both aims in seven words. Both padded. No private, empty or blanket
 refusals. Keep expanded. See `evaluation/runs/ghost_9b_depth_balance_v1/`.
 
+## Ownership and authorship
+
+Private `thanvirdiouf/trotsky-9b-depth-roles-v1/1` verified initialization,
+24 updates, 496 changed tensors, reload and replay in 21.8 minutes.
+T4 peak allocation/reservation 8.75/10.20 GiB. Private depth v4 revised
+13 replies across four dialogues with the same source blocks and 20
+unchanged conversations. Agent source review, seven exclusion manifests,
+108 replies, median 203 words, 17,370 targets. Same mixed loss, shuffle,
+rate and sampling. Masked implementing agent grades on two fresh chats.
+
+| Data | Complete | Median words | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---|
+| v3 | 3/5 | 284 | 0 / 3 / 2 | 1 / 2 / 1 / 1 / 2 |
+| v4 | 5/5 | 170 | 1 / 3 / 1 | 1 / 2 / 2 / 1 / 2 |
+
+V3 looped once to truncation and skipped one reply. V4 proposed a crew
+bonus with protections but missed the banner demand, invented a sibling
+relationship and repeated 43 of 303 overlapping eight-word sequences in
+its final reply. No private, empty or blanket refusals. Neither qualifies.
+Keep expanded. See `evaluation/runs/ghost_9b_depth_roles_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-roles-v1/1` queued 00:09 IST on
-31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 00:27–01:59 IST from 18–30 minutes execution plus up to 80 minutes
-in queue. Execution cap 45 minutes.
+Private `thanvirdiouf/trotsky-9b-depth-penalty-v1/1` queued 01:18 IST
+on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
+Estimate 01:28–02:38 IST from 10–20 minutes execution (sampling took 11)
+plus up to 60 minutes in queue. Execution cap 45 minutes.
 
-Private `datasets/ghost_9b_depth_v4/` revises 13 replies across four
-dialogues on ownership, signatures and authorship. Same source blocks,
-20 unchanged conversations and 108 replies overall. Agent source review,
-seven exclusion manifests, median 203 words, 17,370 targets. Compare with
-saved balance v1 on fresh chats with the same initialization, order,
-optimizer, mixed weighting and sampling. All 103 tests passed. Replayed
-all targets and rejected a mismatched training ID in the verifier.
+Same saved roles adapter, two fresh conversations, paired seeds and ten
+replies maximum. Test a 1.08 repetition penalty limited to the current
+reply against unchanged sampling. Count repeated eight-word windows as a
+diagnostic. All 103 tests passed. Simulated replay with the real tokenizer
+caught swapped settings. The notebook checks the real processor on startup.
 
-Fetch saved 1 `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_roles_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_roles.py collect`.
-Grade masked replies before revealing labels. Confirm any success against
+Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_penalty_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_penalty.py collect`.
+Grade masked replies before revealing labels. Confirm any gain against
 expanded on fresh conversations before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately

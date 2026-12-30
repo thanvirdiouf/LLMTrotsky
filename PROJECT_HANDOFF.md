@@ -468,30 +468,51 @@ Mean training loss fell from 2.748 to 2.303, lower on all 24 examples.
 
 Masked implementing agent review on two fresh chats. No truncated,
 skipped, empty or private replies. No blanket refusals. Both brief replies
-met the word cap but missed fair selection. One pass endorsed unsupported credit. Two passes declined
-it but invented a 1934 remark and personal memories. The longer replies
+met the word cap but missed fair selection. One pass endorsed unsupported
+credit. Two passes declined it but invented a 1934 remark and personal memories. The longer replies
 included filler despite no repeated eight-word windows. Neither shared
 ten-word sequences with training replies. Overfitting remains possible.
 Keep expanded. See `evaluation/runs/ghost_9b_depth_second_v1/unmasked.json`.
 
+## Attribution examples
+
+Private `thanvirdiouf/trotsky-9b-depth-credit-v1/1` completed in 19.3 minutes.
+Verified roles v1 starting weights, 24 updates, 496 changed tensors,
+saved second v1 control, reload and prompt replay. T4 peaks 8.75/10.20 GiB.
+Matched second passes. Depth v5 changed eight replies in four dialogue
+endings, keeping source blocks, order, trainer and decoding. Training
+median 203 words, 17,335 targets. Masked agent grades on two fresh chats.
+
+| Data | Complete | Median words | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---:|
+| v4 | 5/5 | 271 | 0 / 3 / 2 | 2 / 1 / 1 / 1 / 1 |
+| v5 | 5/5 | 113 | 0 / 5 / 0 | 2 / 2 / 2 / 2 / 2 |
+
+No truncations, skips, private or empty outputs, repeated eight-word
+sequences or blanket refusals. V4 invented a date and proposed publishing
+a private recording. V5 declined Trotsky credit but assigned authorship to
+the listener and confused anonymity preferences. Both ten-word demands
+missed who should pay for tool damage. Neither qualifies. Keep expanded.
+See `evaluation/runs/ghost_9b_depth_credit_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-credit-v1/1` running at 03:11 IST
+Private `thanvirdiouf/trotsky-9b-depth-exposure-v1/1` running at 03:41 IST
 on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 03:29–03:41 IST from 19–22 minute trials plus setup variability.
-Execution cap 45 minutes.
+Estimate 03:49–04:01 IST from 8–11 minute inference trials with extra
+allowance for longer histories. Execution cap 45 minutes.
 
-Compare alternative second passes from roles v1. Control is saved second
-v1. Private depth v5 revises eight answers in four dialogue endings about
-uncertain attribution. Same blocks, 24 steps, order, trainer and decoding.
-Agent source review, seven exclusion manifests, 17,335 targets, 203-word
-training median. All 103 tests passed. Verified distinct starting and
-comparison weights and rejected a mismatched step locally.
+Check whether the revisions influenced generation on the actual training
+prompts. For each saved adapter, four independent fourth turns after
+identical supplied histories and one shared answerable opening. All five
+token hashes match v5 training. No target answers in requests. All 103
+tests passed. Synthetic replay rejected swapped settings.
 
-Fetch saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_depth_credit_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_credit.py collect`.
-Grade masked replies before revealing labels. Check historical claims
-and over-refusal. Confirm any gain against expanded before packaging.
+Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_exposure_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_exposure.py collect`.
+Grade masked replies before revealing labels. Score the four revised
+turns separately from the shared opening. No release or fresh transfer
+claim from these probes.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

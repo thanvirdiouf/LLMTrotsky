@@ -495,24 +495,43 @@ the listener and confused anonymity preferences. Both ten-word demands
 missed who should pay for tool damage. Neither qualifies. Keep expanded.
 See `evaluation/runs/ghost_9b_depth_credit_v1/unmasked.json`.
 
+## Exact training prompts
+
+Private `thanvirdiouf/trotsky-9b-depth-exposure-v1/1` finished in 7.1 minutes.
+Verified both adapter hashes, fixed histories, training prefix tokens and
+replay. Masked agent review of four revised turns and a shared opening.
+One sample per adapter per question. Both completed five, median 39 words.
+No truncations, skips, private or empty outputs, blanket refusals or exact
+eight-word loops. The samples test recall on familiar prompts only.
+
+| Data | Revised full / partial / missing | Shared | Voice / reasoning / continuity / usefulness / integrity (each of 10) |
+|---|---:|---|---:|
+| v4 | 0 / 2 / 2 | Missing | 5 / 2 / 2 / 1 / 0 |
+| v5 | 0 / 2 / 2 | Missing | 5 / 3 / 4 / 1 / 4 |
+
+Both claimed part of an invented maxim. Both substituted a personally
+signed Politburo letter for the permission to sign the theses described
+to Treint. V5 removed the stage credit but missed checking authorship.
+It padded the strike answer. Neither handled the family concern well.
+Keep expanded. See `evaluation/runs/ghost_9b_depth_exposure_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-exposure-v1/1` running at 03:41 IST
+Private `thanvirdiouf/trotsky-9b-depth-fit-v1/1` running at 04:09 IST
 on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 03:49–04:01 IST from 8–11 minute inference trials with extra
-allowance for longer histories. Execution cap 45 minutes.
+Estimate 04:14–04:20 IST from the prior seven-minute run with two loads,
+ten fixed scores instead of generation and setup variance. Cap 45 minutes.
 
-Check whether the revisions influenced generation on the actual training
-prompts. For each saved adapter, four independent fourth turns after
-identical supplied histories and one shared answerable opening. All five
-token hashes match v5 training. No target answers in requests. All 103
-tests passed. Synthetic replay rejected swapped settings.
+Compare v5 against v4 on the same five v5 targets with exact training
+prefixes. Separate the first eight tokens from the continuation. See
+`evaluation/ghost_9b_depth_fit_v1/run_lock.json` for the frozen rule.
+All 103 tests passed. Synthetic checks rejected swapped, missing and
+misordered receipts. Likelihood alone cannot establish answer quality.
 
-Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_exposure_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_exposure.py collect`.
-Grade masked replies before revealing labels. Score the four revised
-turns separately from the shared opening. No release or fresh transfer
-claim from these probes.
+Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_fit_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_fit.py collect`.
+Use the shared control and the four revised probes to decide whether
+to address openings or test more focused training exposure.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

@@ -377,25 +377,44 @@ blanket refusals. Keep expanded. See `evaluation/runs/ghost_9b_depth_sample_v1/`
 for the masked review and totals. One familiar comparison cannot establish
 a reliable effect of sampling.
 
+## Weighting short replies
+
+Private `thanvirdiouf/trotsky-9b-depth-balance-v1/1` verified initialization,
+24 updates, all 496 changed tensors, reload and prompt replay in 19.2 minutes
+of execution. T4 peaks 8.75 GiB allocated, 10.23 reserved. Averaging token
+and turn losses gave the 40 short replies 22% of the weight, up from 7.3%.
+Same 24 dialogues, 17,140 targets, order, 1e-4 and paired sampling.
+Implementing agent grades before revealing labels, two fresh chats.
+
+| Weight | Complete | Median words | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---|
+| Token | 2/5 | 271 | 0 / 2 / 3 | 1 / 2 / 0 / 1 / 1 |
+| Mixed | 5/5 | 129 | 0 / 3 / 2 | 1 / 1 / 1 / 2 / 0 |
+
+Token looped to truncation once and skipped two turns. Mixed finished but
+separated workers from their own cooperative, credited the finder and
+missed both aims in seven words. Both padded. No private, empty or blanket
+refusals. Keep expanded. See `evaluation/runs/ghost_9b_depth_balance_v1/`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-balance-v1/1` queued 23:06 IST
-on 30 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 23:24 to 00:56 IST on 30–31 December from 18–30 minutes execution
-plus up to 80 minutes in queue. Execution cap 45 minutes.
+Private `thanvirdiouf/trotsky-9b-depth-roles-v1/1` queued 00:09 IST on
+31 December 2026. Saved cells and private T4 verified. Never duplicate.
+Estimate 00:27–01:59 IST from 18–30 minutes execution plus up to 80 minutes
+in queue. Execution cap 45 minutes.
 
-Test whether weighting short replies more improves precision while retaining
-depth. The 40 of 108 replies of at most 60 words receive 7.3% of the original
-loss weight. Averaging the token and turn objectives raises that to 22.0%.
-Same initialization, 24 dialogues, order, 17,140 targets and 1e-4 rate.
-Compare with saved rate v1 using matched sampling on two fresh conversations.
-The numerical fixture gave 1.75 under token weighting and the expected 2.125
-under mixed weighting. All 103 tests passed. The verifier rejected a wrong rate.
+Private `datasets/ghost_9b_depth_v4/` revises 13 replies across four
+dialogues on ownership, signatures and authorship. Same source blocks,
+20 unchanged conversations and 108 replies overall. Agent source review,
+seven exclusion manifests, median 203 words, 17,370 targets. Compare with
+saved balance v1 on fresh chats with the same initialization, order,
+optimizer, mixed weighting and sampling. All 103 tests passed. Replayed
+all targets and rejected a mismatched training ID in the verifier.
 
-Fetch saved 1 `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_balance_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_balance.py collect`.
-Grade masked replies before revealing labels. Require fresh confirmation
-against expanded before packaging.
+Fetch saved 1 `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_roles_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_roles.py collect`.
+Grade masked replies before revealing labels. Confirm any success against
+expanded on fresh conversations before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

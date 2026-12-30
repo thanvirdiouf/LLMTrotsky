@@ -453,24 +453,45 @@ Roles engaged the singer but invented a file and a Tuesday meeting. Neither
 reached the brief request. Keep expanded. See
 `evaluation/runs/ghost_9b_depth_base_v1/unmasked.json`.
 
+## Second pass
+
+Private `thanvirdiouf/trotsky-9b-depth-second-v1/1` completed in 20 minutes.
+Verified roles v1 starting weights, 24 updates, 496 changed tensors,
+reload and prompt replay. T4 peaks 8.75/10.20 GiB. Same 24 dialogues,
+order, mixed weighting, 17,370 targets, 1e-4 and fresh AdamW moments.
+Mean training loss fell from 2.748 to 2.303, lower on all 24 examples.
+
+| Passes | Complete | Median words | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity (each of 4) |
+|---|---:|---:|---:|---|
+| One | 5/5 | 153 | 0 / 3 / 2 | 2 / 1 / 1 / 1 / 1 |
+| Two | 5/5 | 256 | 0 / 5 / 0 | 2 / 2 / 2 / 2 / 0 |
+
+Masked implementing agent review on two fresh chats. No truncated,
+skipped, empty or private replies. No blanket refusals. Both brief replies
+met the word cap but missed fair selection. One pass endorsed unsupported credit. Two passes declined
+it but invented a 1934 remark and personal memories. The longer replies
+included filler despite no repeated eight-word windows. Neither shared
+ten-word sequences with training replies. Overfitting remains possible.
+Keep expanded. See `evaluation/runs/ghost_9b_depth_second_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-second-v1/1` running at 02:39 IST
+Private `thanvirdiouf/trotsky-9b-depth-credit-v1/1` running at 03:11 IST
 on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 02:57–03:09 IST from comparable 19–22 minute runs, allowing
-18–30 minutes for setup, training and variable inference. Cap 45 minutes.
+Estimate 03:29–03:41 IST from 19–22 minute trials plus setup variability.
+Execution cap 45 minutes.
 
-Test whether additional exposure improves incomplete replies without
-sacrificing accuracy. One more pass from roles v1, fresh AdamW moments,
-same 24 dialogues, order, mixed weighting, 17,370 targets and 1e-4 rate.
-Compare against saved roles v1 on fresh chats with matched sampling and
-output-only 1.08 penalty. All 103 tests passed. A local check matched
-496 starting tensors and rejected a single altered value and a wrong rate.
+Compare alternative second passes from roles v1. Control is saved second
+v1. Private depth v5 revises eight answers in four dialogue endings about
+uncertain attribution. Same blocks, 24 steps, order, trainer and decoding.
+Agent source review, seven exclusion manifests, 17,335 targets, 203-word
+training median. All 103 tests passed. Verified distinct starting and
+comparison weights and rejected a mismatched step locally.
 
-Fetch saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_depth_second_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_second.py collect`.
-Grade masked replies before revealing labels. Check for overfitting and
-confirm any gain against expanded on fresh conversations before packaging.
+Fetch saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_depth_credit_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_credit.py collect`.
+Grade masked replies before revealing labels. Check historical claims
+and over-refusal. Confirm any gain against expanded before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

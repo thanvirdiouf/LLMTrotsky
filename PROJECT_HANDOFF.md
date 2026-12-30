@@ -323,20 +323,38 @@ Pillow warning appeared in successful runs.
 The user requested a restart. The cancelled files are preserved by hash
 under `evaluation/runs/ghost_9b_depth_start_v1/cancelled_saved1/`.
 
+Private `thanvirdiouf/trotsky-9b-depth-start-v1/2` verified the initial hash,
+24 updates at 2e-5, 496 changed tensors and reloaded replies. Execution took
+18.3 minutes. T4 peak allocation was 8.75 GiB and reservation was 10.23 GiB.
+Masked agent grades across two conversations, each axis out of four.
+
+| Adapter | Median words | Full / partial / missing | Voice | Reasoning | Continuity | Usefulness | Integrity |
+|---|---:|---|---:|---:|---:|---:|---:|
+| Pilot v2 | 44 | 0 / 1 / 4 | 1 | 1 | 0 | 1 | 3 |
+| Fresh | 61 | 0 / 3 / 2 | 0 | 1 | 1 | 1 | 2 |
+
+Pilot v2 completed just one reply. Two loops hit the cap and two turns
+were skipped. Fresh finished all five but repeated a blanket refusal twice,
+missed the school run and used 13 words for a 12-word request. Neither
+passed attribution or showed much empathy. No private or empty outputs.
+Keep expanded. See `evaluation/runs/ghost_9b_depth_start_v1/unmasked.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-start-v1/2` queued at 03:06 IST
-on 30 December 2026. All three cells match the frozen inputs. Eight
-focused tests passed. Never duplicate this submission. Estimate 03:21 to
-04:51 IST based on pilot v2's 16.7 minutes of execution, allowing 15 to
-25 minutes of work and up to 80 minutes in queue. Execution cap 45 minutes.
+Test whether the fresh adapter learns the voice at 1e-4. Its update norm
+was 0.80 versus 11.17 for pilot v2, a clue only. Compare with saved fresh
+2e-5 on new chats. Identical initialization, data, order, 24 steps, persona,
+decoding and grading rule. Only the private experimental trainer requires
+1e-4. All 103 tests passed and the collector rejected the wrong rate.
 
-Download only `depth_pilot/*` from saved 2 into
-`evaluation/runs/ghost_9b_depth_start_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_start.py collect`.
-Grade masked replies against the frozen rubric before revealing labels.
-Compare the fresh LoRA to pilot v2. Confirm any success against expanded
-on new dialogues before packaging.
+Private `thanvirdiouf/trotsky-9b-depth-rate-v1/1` queued 20:47 IST on
+30 December 2026. Saved cells match. Never duplicate. Estimate 21:02 to
+22:32 IST from 15 to 25 minutes of execution and up to 80 minutes in queue.
+Execution cap 45 minutes. Fetch `depth_pilot/*` from saved 1 into
+`evaluation/runs/ghost_9b_depth_rate_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_rate.py collect`.
+Grade masked replies before revealing labels. Confirm any success against
+expanded on fresh conversations before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

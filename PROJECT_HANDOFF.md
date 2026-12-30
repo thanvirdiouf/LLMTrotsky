@@ -357,22 +357,45 @@ rate looped on both openings and suggested a false credit. No blanket
 refusals. Neither qualifies. Keep expanded. See local
 `evaluation/runs/ghost_9b_depth_rate_v1/unmasked.json`.
 
+## Sampling diagnostic
+
+Private `thanvirdiouf/trotsky-9b-depth-sample-v1/1` verified saved adapters,
+receipts and prompt replay. Execution took 11 minutes. On the same two
+chats, one draw per turn at temperature 0.7, top p 0.85 and top k 20.
+Implementing agent graded before revealing labels. Each axis is out of four.
+
+| Rate | Complete greedy → sampled | Median words sampled | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity |
+|---|---:|---:|---:|---|
+| 2e-5 | 2 → 0 | undefined | 0 / 0 / 5 | 2 / 2 / 0 / 0 / 0 |
+| 1e-4 | 0 → 5 | 291 | 0 / 3 / 2 | 2 / 2 / 1 / 1 / 1 |
+
+Both 2e-5 openings truncated, skipping three replies. The 1e-4 adapter
+finished all five including an 11-word sentence that missed the shared
+demand. It credited the brother even after the user identified themself
+as author. Both padded and proposed false credits. No private, empty or
+blanket refusals. Keep expanded. See `evaluation/runs/ghost_9b_depth_sample_v1/`
+for the masked review and totals. One familiar comparison cannot establish
+a reliable effect of sampling.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-sample-v1/1` queued 22:05 IST on
-30 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 22:15 to 23:50 IST allowing 10–25 minutes for setup and inference
+Private `thanvirdiouf/trotsky-9b-depth-balance-v1/1` queued 23:06 IST
+on 30 December 2026. Saved cells and private T4 verified. Never duplicate.
+Estimate 23:24 to 00:56 IST on 30–31 December from 18–30 minutes execution
 plus up to 80 minutes in queue. Execution cap 45 minutes.
 
-Test whether sampling reduces greedy loops on the same two adapters and
-questions. Temperature 0.7, top p 0.85, top k 20, paired turn seeds, ten
-replies maximum. The loader checks both adapters by hash. All 103 tests
-passed. Synthetic replay caught changed history in both arms. Fetch
-`dev_result/*` from saved 1 to `evaluation/runs/ghost_9b_depth_sample_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_sample.py collect`.
-Grade masked replies under the unchanged rule, then compare each arm with
-its greedy result. One draw on familiar questions only. Confirm any gain
-against expanded on fresh conversations before packaging.
+Test whether weighting short replies more improves precision while retaining
+depth. The 40 of 108 replies of at most 60 words receive 7.3% of the original
+loss weight. Averaging the token and turn objectives raises that to 22.0%.
+Same initialization, 24 dialogues, order, 17,140 targets and 1e-4 rate.
+Compare with saved rate v1 using matched sampling on two fresh conversations.
+The numerical fixture gave 1.75 under token weighting and the expected 2.125
+under mixed weighting. All 103 tests passed. The verifier rejected a wrong rate.
+
+Fetch saved 1 `depth_pilot/*` into `evaluation/runs/ghost_9b_depth_balance_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_balance.py collect`.
+Grade masked replies before revealing labels. Require fresh confirmation
+against expanded before packaging.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

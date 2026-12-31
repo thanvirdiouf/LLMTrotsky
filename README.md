@@ -84,8 +84,8 @@ drafts, exclusions, provenance, answer masks and token limits offline.
 .venv-tokenizer/bin/python scripts/build_corpus_dialogues.py 1 --export
 ```
 
-For batch 3, use `3 --context 2560` on both commands. The default remains
-1,536 tokens. Inspect `by_turn` for the count, median words and replies of
+For batches 3 and 4, add `--context 2560` to both commands. The default
+is 1,536 tokens. Inspect `by_turn` for the count, median words and replies of
 at least 200 words at each position. The offline budget does not establish
 that the training run will fit in memory.
 

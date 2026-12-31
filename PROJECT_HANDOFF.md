@@ -631,29 +631,56 @@ free at the end with 0.16 GiB simulated AdamW buffers. All 496 gradients
 present, loss 2.631 and norm 1.261. No optimizer update or generation.
 This tests one example and cannot establish fit for all 2,560-token inputs.
 
+### Five-turn continuation
+
+Private `thanvirdiouf/trotsky-9b-corpus-continuation-v1/1` completed.
+Verified the starting corpus pilot, four updates on batch 3, 6,030
+supervised tokens, 496 changed tensors, reloads and paired prompt replay.
+Peak T4 allocation 9.66 GiB. Both arms completed all five turns without
+truncation, skips, empty replies or private output.
+
+| Adapter | Words in order | Median | Full / partial / missing | Scores |
+|---|---|---:|---|---|
+| Corpus pilot | 18, 56, 27, 12, 61 | 27 | 0 / 3 / 2 | 0, 0, 1, 0, 0 |
+| Continuation | 449, 400, 124, 14, 258 | 258 | 0 / 4 / 1 | 1, 0, 1, 1, 0 |
+
+I froze masked grades before revealing the adapters. Scores cover voice,
+reasoning, continuity, usefulness and integrity out of two. This is
+implementing-agent development review. Neither passed. The continuation
+padded two replies, got the budget wrong and substituted its own text
+after a correction. Both kept the author private and missed the final
+financial objection and feasible fallback. Ignoring one extra period
+would give the pilot one full turn. Keep expanded as reference.
+
+### Four- and five-turn dialogues
+
+Batch 4 fills a gap in the first 52 dialogues. I checked 28 blocks from
+ten additional works against archived HTML and reviewed my drafts for
+source roles, changing constraints, attribution and consent. See private
+`datasets/ghost_9b_corpus_v4/SOURCE_REVIEW.json` and
+`delivery/trotsky-9b-corpus-dialogues-v4.md`. The 45 replies have a
+201-word median, 15 at most 60 words and four of five final turns in the
+five-turn chats reaching 200 words. Across four batches we have 62
+dialogues, 241 replies and 48 source families. All 114 tests passed.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-continuation-v1/1` running at
-00:12 IST, 1 January 2027. Three saved cells, parent slug and free T4
-settings match. Never resubmit. Expect 00:24–00:32 IST given 19–22 minutes
-for earlier 108-reply fits, fewer but longer turns, setup and two evaluations.
+Private `thanvirdiouf/trotsky-9b-corpus-followup-v1/1` running at 00:39
+IST, 1 January 2027. Three saved cells match, private free T4 confirmed.
+Never resubmit. Expect 00:52–01:00 IST based on the preceding 40-reply
+fit, shorter contexts, six more updates and ten evaluation replies.
 The 45-minute execution limit is an upper bound.
 
-The experiment continues the corpus pilot from its saved weights on
-batch 3. Four fresh AdamW steps at 1e-4, mixed token and turn loss, 40
-replies and 6,030 supervised tokens. The isolated CPU check accepted the
-saved factors and rejected a wrong parent, changed order and altered factor
-before optimizer construction. The notebook also checks all loaded factors
-on the GPU. The original expanded reference remains unchanged.
-
-Download saved 1 `depth_pilot/*` under
-`evaluation/runs/ghost_9b_corpus_continuation_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_continuation.py collect`.
-Compare the parent and candidate on the same new five-turn conversation,
-with separate histories, matched seeds and the original 512-token limit.
-Freeze masked grades against the local rubric before opening the key.
-Inspect late follow-ups and attribution separately from length. A positive
-development result still needs confirmation against expanded.
+This tests batch 4 starting from continuation v1, with fresh AdamW at
+1e-4. The CPU preflight rejected a wrong parent, altered factor and
+reversed plan. Download saved 1 `depth_pilot/*` under
+`evaluation/runs/ghost_9b_corpus_followup_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_followup.py collect`.
+Check ten updates, 7,153 supervised tokens and 496 changed tensors. Grade
+masked `review.json` using `evaluation/ghost_9b_corpus_followup_v1/rubric.json`
+and freeze `SOURCE_REVIEW.json` before revealing the key. Inspect arithmetic,
+changed conditions, exact wording and the final objection separately from
+length. Confirm any gain against expanded on fresh conversations.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

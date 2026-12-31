@@ -568,24 +568,34 @@ Keep the 200–300 target for generated conversations including brief turns.
   transcript uses 1,132 of 1,536 tokens. The guard now checks questions
   from all 9B rubric directories.
 
+### Corpus pilot v1
+
+Private `thanvirdiouf/trotsky-9b-corpus-pilot-v1/1` verified all 48 updates,
+21,680 targets, 496 changed tensors, reloads and ten standalone replies.
+Fresh rank-8 LoRA, frozen NF4 9B, mixed turn and token weighting at 1e-4.
+T4 peaks were 8.54 GiB allocated and 11.95 GiB reserved.
+
+| Adapter | Words in order | Median | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity |
+|---|---|---:|---|---|
+| Expanded | 84, 42, 15, 45, 11 | 42 | 0 / 5 / 0 | 1 / 1 / 2 / 1 / 3 |
+| Corpus | 18, 139, 7, 7, 86 | 18 | 1 / 3 / 1 | 3 / 1 / 3 / 2 / 3 |
+
+Both finished five of five without skips or truncation. Each axis is out of
+four. I froze my grades before unmasking. This is a small development review.
+The new adapter was warmer and followed the clay dispute more closely but
+missed the opening counterargument. Neither dealt with proposed attribution.
+Both fell short of the 200–300 word median. Keep expanded. The recipes differ
+in more than dataset size. See `evaluation/runs/ghost_9b_corpus_pilot_v1/`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-pilot-v1/1` was queued at 14:13 IST
-on 31 December 2026. Saved cells and private T4 settings matched. All 109
-tests passed. Never resubmit. Estimate 14:37–14:49 IST from the 19–22
-minute pilots, 48 versus 24 updates, longer data and queue uncertainty.
-Execution cap 45 minutes.
-
-Fresh rank-8 LoRA on frozen NF4 Qwen3.5-9B. One pass over both new
-batches at 1e-4 with mixed turn and token weighting. Compare against expanded
-on two fresh standalone chats, five replies per arm, 512 tokens each.
-This compares complete recipes. It cannot isolate dataset size or LoRA rank.
-
-Download saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_corpus_pilot_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_pilot.py collect`.
-Grade masked against the local rubric before opening the key. The separate
-ten-turn test in `evaluation/ghost_9b_corpus_thread_v1/rubric.json` remains
-unrun. Use one bounded job per adapter with independent histories.
+The ten-turn comparison tests whether the apparent continuity gain lasts.
+Each adapter receives the same user turns with its own history. Sampling,
+persona, 512 output cap and 4,096 context stay fixed. The first invalid
+completion or over-budget prompt ends the chat. Count every skipped turn.
+Thread v1 failed an isolated import check before upload. V2 removes the
+unused dependency and tests the packaged imports. Both use the original
+rubric hash frozen before pilot training. All 113 tests passed.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

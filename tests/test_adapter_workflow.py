@@ -95,6 +95,60 @@ class DialogueReplayTests(unittest.TestCase):
             verify_turns(requests, turns, tokenizer)
 
 
+class StandaloneThreadTests(unittest.TestCase):
+    def setUp(self):
+        self.tokenizer = unittest.mock.Mock(eos_token_id=0)
+        self.tokenizer.apply_chat_template.side_effect = lambda messages, **kw: list(json.dumps(messages).encode())
+        self.tokenizer.decode.side_effect = lambda ids, **kw: bytes(i for i in ids if i).decode()
+        self.questions = ['Start', 'Go on'] * 5
+
+    def test_replay_binds_each_followup_to_its_own_history(self):
+        from standalone_thread import run_thread, verify_thread
+        result = run_thread(self.tokenizer, 'persona', self.questions, lambda prompt, turn: [64+turn, 0])
+        self.assertEqual(result['stop'], 'complete')
+        self.assertEqual(len(result['rows']), 10)
+        verify_thread(self.tokenizer, 'persona', self.questions, result)
+        altered = run_thread(self.tokenizer, 'persona', self.questions, lambda prompt, turn: [90, 0])
+        result['rows'][0] = altered['rows'][0]
+        with self.assertRaises(ValueError):
+            verify_thread(self.tokenizer, 'persona', self.questions, result)
+
+    def test_replay_requires_real_context_exhaustion(self):
+        from standalone_thread import run_thread, verify_thread
+        self.tokenizer.apply_chat_template.side_effect = lambda messages, **kw: [1]*(3584 if len(messages)==2 else 3585)
+        generate = unittest.mock.Mock(return_value=[65, 0])
+        result = run_thread(self.tokenizer, 'persona', self.questions, generate)
+        self.assertEqual(result['stop'], 'context')
+        self.assertEqual(generate.call_count, 1)
+        self.assertEqual(wf.reply_lengths(result['rows'], 10)['skipped'], 9)
+        verify_thread(self.tokenizer, 'persona', self.questions, result)
+        self.tokenizer.apply_chat_template.side_effect = lambda *a, **kw: [1]*3584
+        with self.assertRaises(ValueError):
+            verify_thread(self.tokenizer, 'persona', self.questions, result)
+
+    def test_stops_on_invalid_output_and_redacts_private_tokens(self):
+        from standalone_thread import run_thread, verify_thread
+        for ids, reason in (([65]*512, 'truncated'), ([0], 'empty'), (list(b'<think>hidden')+[0], 'private')):
+            with self.subTest(reason=reason):
+                result = run_thread(self.tokenizer, 'persona', self.questions, lambda *a: ids)
+                self.assertEqual(result['stop'], reason)
+                self.assertEqual(len(result['rows']), 1)
+                if reason == 'private':
+                    self.assertEqual(result['rows'][0]['answer'], '')
+                    self.assertNotIn('hidden', str(result))
+                    self.assertNotIn(str(ids), str(result))
+                verify_thread(self.tokenizer, 'persona', self.questions, result)
+                result['rows'].append(result['rows'][0])
+                with self.assertRaises(ValueError):
+                    verify_thread(self.tokenizer, 'persona', self.questions, result)
+
+    def test_hard_caps_and_missing_eos(self):
+        from standalone_thread import run_thread
+        for count, ids in [(11, [65,0]), (1,[65]*513), (1,[65]), (1,[0,65,0])]:
+            with self.subTest(count=count, length=len(ids)), self.assertRaises(ValueError):
+                run_thread(self.tokenizer, 'persona', ['q']*count, lambda *a: ids)
+
+
 class CollectionTests(unittest.TestCase):
     def test_offline_round_trip(self):
         try:

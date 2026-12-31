@@ -626,6 +626,21 @@ unchanged. All 114 tests passed. No model has trained on batch 3.
 
 ## Pending work
 
+Private `thanvirdiouf/trotsky-9b-corpus-memory-v1/1` was running at 23:59
+IST on 31 December 2026. All saved cells and free T4 settings matched.
+Never resubmit. Expect 00:05–00:11 IST on 1 January 2027, allowing for
+setup and ten backward passes versus the earlier five-minute fit check.
+The execution limit is 45 minutes.
+
+Check memory on batch 3's longest dialogue and largest target with simulated
+AdamW buffers. No optimizer steps or generated replies. Download saved 1
+`depth_memory.json` to `evaluation/runs/ghost_9b_corpus_memory_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_memory.py verify`.
+Confirm 496 gradients, unchanged weights and memory headroom. A pass covers
+this example, not every 2,560-token sequence. If viable, compare a supervised
+continuation on the longer dialogues against its unchanged corpus parent on
+fresh prompts. Keep the expanded reference and protect all prior questions.
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.
 Gradio runs locally on 7860 using the official Kaggle Jupyter

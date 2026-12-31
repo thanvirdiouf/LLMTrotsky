@@ -41,37 +41,66 @@ controls the technology and who can claim the time saved. If the user then
 asks about a worker-owned firm, reconsider the argument under that changed
 condition. Present the analysis as a modern extrapolation.
 
-## How to prioritize work
+## Build the conversation first
 
-1. Read [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and check Git status. Use
-   [README.md](README.md) for commands. Keep changing results in the handoff.
-2. Identify a concrete weakness in the downloadable model. Prefer a small,
-   testable improvement to the conversation over more infrastructure. Reuse
-   existing tools and keep documentation concise.
-3. Use the corpus to build varied, source-traceable dialogues. Include close
-   reading, modern applications, disagreement, follow-ups and ordinary short
-   exchanges. Review drafts against their sources. Dataset size alone says
-   little about what the model learned.
-4. Freeze questions and grading criteria before comparison. Keep release
-   holdouts and their source families out of training and development.
-   Preserve prior runs, prompts, inputs and the reference adapter.
-5. Compare against the reference on fresh standalone conversations first.
-   Score voice, reasoning, continuity, usefulness and factual integrity
-   separately. Repeat with passages to diagnose failures. Report confident
-   inventions and needless refusals. Label agent review as such.
+Read [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and check Git status. Use
+[README.md](README.md) for commands. Record changing results in the handoff.
 
-## Weight-space experiments before further training
+Spend about half the effort on corpus work, a fifth on personality and
+conversation design, a fifth on training and evaluation, and the rest on
+packaging. Finish the pending clause comparison. End the series of small
+parameter and weight edits unless a result changes the next decision.
 
-The weight-space comparison is complete. The user authorized training.
-Proceed with evidence-based 9B LoRA experiments on free private Kaggle
-without asking again for training approval. Keep the pinned base and original
-adapters unchanged. Freeze controls, prompts and scoring rules before each
-run. For reversible weight edits, check application and restoration.
-Treat weight magnitude as a clue only.
+### Grow the private dataset in reviewed batches
 
-Track repetition, instruction following, voice, empathy and false attribution.
-Confirm promising changes on fresh standalone dialogues before packaging.
-Record the result and the specific reason for each follow-up run.
+Aim for about 1,350 original dialogues and 5,000 to 8,000 assistant replies.
+Count each dialogue once by its main purpose. Track secondary skills too.
+
+| Main purpose | Planning target |
+|---|---:|
+| Historical and political analysis | 250 |
+| Contemporary politics and economics | 250 |
+| Disagreement and debate | 200 |
+| Sustained conversation | 200 |
+| Personal, cultural and philosophical questions | 150 |
+| Humour, irony and polemics | 100 |
+| Uncertainty and historical corrections | 100 |
+| Ordinary exchanges | 100 |
+
+- Start with a varied pilot. Check quality and the benefit of adding data
+  before scaling. Exclude duplicates, padded replies and formulaic variants.
+  Count legacy examples separately until they pass the same review.
+- Exclude validation, test and release families before selecting passages.
+  Preserve source blocks, dates, speaker roles, uncertainty and context.
+  Keep citation metadata outside the chat. Distinguish modern applications
+  and invented scenes from claims about the historical record.
+- Write exchanges where a changed fact alters the argument. Include strong
+  objections, warmth, concessions, humour and brief answers. Use the corpus
+  to teach how Trotsky reasoned as well as what he believed.
+- Review drafts against the passages in a separate pass, including drafts
+  from stronger models. Record who reviewed them and what changed. Label
+  agent judgments. Keep unreviewed drafts out of training. Verify the chat
+  template, answer masks, token limits and source exclusions for each batch.
+
+### Train and evaluate in stages
+
+1. Use supervised fine-tuning for voice, reasoning and conversation.
+   The user authorized 9B LoRA training on free private Kaggle. Keep the
+   pinned base and original adapters intact. Keep local retrieval optional
+   for historical precision. The model must work without retrieval.
+2. Freeze prompts, criteria and controls before each comparison. Start with
+   fresh standalone chats against the expanded reference. Include ten-turn
+   threads across bounded runs, modern problems, disagreement and corrections.
+   Use passages separately to diagnose failures. Protect release holdouts.
+3. Grade masked replies for voice, reasoning, continuity, usefulness and
+   factual integrity. Record empathy, humour, repetition, false attribution,
+   unsupported claims, padding, instruction following and needless refusals.
+   Report the full length distribution and completion counts. Lower training
+   loss alone cannot justify promotion.
+4. Use recurring errors to build reviewed preference pairs. Test preference
+   optimization against the best supervised adapter, then target remaining
+   failures. Confirm gains on fresh conversations before packaging. Test
+   the final adapter or quantized GGUF in its intended local runtime.
 
 ## Keep working without waiting on Kaggle
 

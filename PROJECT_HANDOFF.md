@@ -587,31 +587,44 @@ missed the opening counterargument. Neither dealt with proposed attribution.
 Both fell short of the 200–300 word median. Keep expanded. The recipes differ
 in more than dataset size. See `evaluation/runs/ghost_9b_corpus_pilot_v1/`.
 
+### Ten-turn comparison
+
+Both private saved versions completed, with exact prompt and token replay.
+Each read the same ten turns with its own history. There were no truncations,
+skips, private responses or repeated answers. Thread v1 failed a local
+import check before submission. V2 preserved the frozen questions and rubric.
+
+| Adapter | Words in order | Median | Full / partial / missing | Voice / reasoning / continuity / usefulness / integrity |
+|---|---|---:|---|---|
+| Expanded | 40, 32, 38, 35, 35, 23, 24, 37, 27, 27 | 33.5 | 0 / 9 / 1 | 1 / 1 / 1 / 1 / 0 |
+| Corpus | 16, 23, 49, 26, 18, 4, 24, 6, 1, 35 | 20.5 | 1 / 6 / 3 | 1 / 0 / 0 / 1 / 0 |
+
+Each axis is out of two. I froze my development grades before unmasking.
+Expanded invented ownership and a voting decision. Corpus handled the
+conflict declaration but lost the workers' requests and confused speaker
+roles. Both protected family details in the closing summary but missed
+shelter and washing. Keep expanded. One thread cannot establish a general
+ranking. See `evaluation/runs/ghost_9b_corpus_thread_v2/unmasked.json`.
+
+- `thanvirdiouf/trotsky-9b-corpus-thread-reference-v2/1` used expanded.
+- `thanvirdiouf/trotsky-9b-corpus-thread-candidate-v2/1` used corpus pilot v1.
+
+### Longer follow-ups
+
+None of the 26 training replies from turn five onward in batches 1–2 reached
+200 words. This may contribute to short follow-ups. Batch 3 adds four
+ten-turn dialogues across four more source families. Of 24 replies from
+turn five onward, 13 reach 200 words. Training median 200.5 across 40
+replies, including 17 at most 60 words. The longest transcript is 2,308
+tokens. The three batches total 52 dialogues and 196 replies.
+
+I checked 13 source blocks against archived HTML, then reviewed my drafts
+for speaker attribution, corrections, changing assumptions and privacy.
+See private `datasets/ghost_9b_corpus_v3/SOURCE_REVIEW.json` and
+`delivery/trotsky-9b-corpus-dialogues-v3.md`. Original batches reproduced
+unchanged. All 114 tests passed. No model has trained on batch 3.
+
 ## Pending work
-
-The ten-turn comparison tests whether the apparent continuity gain lasts.
-Each adapter receives the same user turns with its own history. Sampling,
-persona, 512 output cap and 4,096 context stay fixed. The first invalid
-completion or over-budget prompt ends the chat. Count every skipped turn.
-Thread v1 failed an isolated import check before upload. V2 removes the
-unused dependency and tests the packaged imports. Both use the original
-rubric hash frozen before pilot training. All 113 tests passed.
-
-Both private jobs below were running at 23:38 IST, 31 December 2026.
-Saved cells and free T4 settings matched. Never duplicate either run.
-Prior ten-reply jobs took 7–9 minutes. Allowing for setup and longer
-histories, expect 23:45–23:54 IST. Execution limit 45 minutes each.
-
-- `thanvirdiouf/trotsky-9b-corpus-thread-reference-v2/1` uses expanded.
-- `thanvirdiouf/trotsky-9b-corpus-thread-candidate-v2/1` uses corpus pilot v1.
-
-Download each exact saved 1 `corpus_thread/*` under
-`evaluation/runs/ghost_9b_corpus_thread_v2/<arm>/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_thread_v2.py collect`
-when both finish. For a single completed arm, replace `collect` with
-`reference` or `candidate` to verify silently. Read only the paired
-`review.json` for grading. Freeze grades against the original rubric in
-`evaluation/ghost_9b_corpus_thread_v2/` before opening the key.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

@@ -14,7 +14,7 @@ from statistics import median
 import sys
 
 from adapter_workflow import artifact, digest, encode, fingerprint, immutable, read, rows
-from depth_training import CONTEXT, plan, prepare
+import depth_training
 from evaluate_ghost_source_pair import ADAPTER
 from fresh_holdout_guard import load_fresh_holdout_guard
 from prepare_ghost_adapter_data import OLD_FRAME, OUT_OF_SCOPE, source_blocks
@@ -163,6 +163,16 @@ def preview(records, sources):
     return ('\n\n'.join(parts)+'\n').encode()
 
 
+def reply_depth(records):
+    """Count actual replies at each position, including brief requests."""
+    by_turn = {}
+    for record in records:
+        for turn, message in enumerate(record['messages'][2::2], 1):
+            by_turn.setdefault(turn, []).append(len(message['content'].split()))
+    return [dict(turn=i, replies=len(words), median=median(words),
+                 at_least_200=sum(n >= 200 for n in words)) for i, words in by_turn.items()]
+
+
 def build(batch, export):
     from transformers import AutoTokenizer
     sys.path.insert(0, 'training/ghost_9b_v1')
@@ -175,16 +185,20 @@ def build(batch, export):
     if digest(adapter/'adapter_model.safetensors') != ADAPTER:
         raise ValueError('Unexpected reference')
     tok = AutoTokenizer.from_pretrained(adapter, local_files_only=True)
-    turns = prepare(tok, records, encode_assistant_example)
-    training_plan = plan(turns)
+    turns = depth_training.prepare(tok, records, encode_assistant_example)
+    training_plan = depth_training.plan(turns)
     words = [len(m['content'].split()) for r in records for m in r['messages'][2::2]]
     stats = dict(categories=Counter(r['category'] for r in records), families=len({s['family'] for s in sources}),
                  works=len({s['work'] for s in sources}), dialogues=len(records), replies=len(words),
                  median=median(words), at_most_60=sum(w <= 60 for w in words), max_words=max(words),
                  turns=Counter(len(t) for _, t in turns), targets=sum(len(t) for _, ts in turns for _, t in ts),
                  max_target=max(len(t) for _, ts in turns for _, t in ts),
-                 max_tokens=max(encode_assistant_example(tok, r['messages'], CONTEXT)['token_count'] for r in records))
-    print(json.dumps(stats))
+                 max_tokens=max(encode_assistant_example(tok, r['messages'], depth_training.CONTEXT)['token_count']
+                                for r in records))
+    profile = dict(context=depth_training.CONTEXT, by_turn=reply_depth(records))
+    print(json.dumps({**stats, **profile}))
+    if depth_training.CONTEXT != 1536:
+        stats.update(profile)  # Preserve the two original 1536-token manifests byte for byte.
     hashes = {r['id']: fingerprint([r, s]) for r, s in zip(records, sources, strict=True)}
     if not export:
         print(json.dumps(hashes))
@@ -208,5 +222,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('version', type=int)
     parser.add_argument('--export', action='store_true')
+    parser.add_argument('--context', type=int, choices=(1536, 2560), default=1536,
+                        help='Full transcript token budget for this offline check only')
     args = parser.parse_args()
+    # Only the command-line process changes the limit in the frozen training helper.
+    depth_training.CONTEXT = args.context
     build(Path('datasets')/f'ghost_9b_corpus_v{args.version}', args.export)

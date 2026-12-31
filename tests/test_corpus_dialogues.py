@@ -42,6 +42,15 @@ class CorpusBatchTests(unittest.TestCase):
         phrase = 'One two three four five six seven eight nine ten eleven twelve'
         self.assertTrue(set(grams(phrase)).intersection(grams('X ' + phrase.upper().replace(' ', ', ') + '.')))
 
+    def test_reply_depth_by_turn_excludes_absent_and_user_turns(self):
+        from build_corpus_dialogues import reply_depth
+        a, = parse(self.draft, 'system text')
+        b, = parse(self.draft.replace('Probably.', 'word ' * 200), '')
+        a['messages'] = a['messages'][:3]
+        self.assertEqual(reply_depth([a, b]), [
+            dict(turn=1, replies=2, median=5, at_least_200=0),
+            dict(turn=2, replies=1, median=200, at_least_200=1)])
+
     def test_protects_questions_from_new_corpus_trials(self):
         with TemporaryDirectory() as root, chdir(root):
             Path('corpus_mia').mkdir()

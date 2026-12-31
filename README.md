@@ -84,6 +84,11 @@ drafts, exclusions, provenance, answer masks and token limits offline.
 .venv-tokenizer/bin/python scripts/build_corpus_dialogues.py 1 --export
 ```
 
+For batch 3, use `3 --context 2560` on both commands. The default remains
+1,536 tokens. Inspect `by_turn` for the count, median words and replies of
+at least 200 words at each position. The offline budget does not establish
+that the training run will fit in memory.
+
 Before export, review each exchange against its passage. In the batch's
 `SOURCE_REVIEW.json`, record the reviewer, the printed hashes under `items`
 and a source check for each ID under `checks`. Export freezes the local

@@ -73,7 +73,24 @@ tokenizer. Run `python3 scripts/review_chat_server.py --help` for options.
 A Git checkout contains the code and configurations. The source snapshot,
 evaluation journals, model files, and credentials are local.
 
-## Verify the longer dialogues
+## Check a private corpus batch
+
+Run these commands from the project root with the private archive and tokenizer
+available. Replace `1` with the batch number. The first command checks the
+drafts, exclusions, provenance, answer masks and token limits offline.
+
+```sh
+.venv-tokenizer/bin/python scripts/build_corpus_dialogues.py 1
+.venv-tokenizer/bin/python scripts/build_corpus_dialogues.py 1 --export
+```
+
+Before export, review each exchange against its passage. In the batch's
+`SOURCE_REVIEW.json`, record the reviewer, the printed hashes under `items`
+and a source check for each ID under `checks`. Export freezes the local
+training files and writes a reading copy under `delivery/`. Use a new
+version for revisions. Only IDs and messages enter `train.jsonl`.
+
+## Reproduce the earlier dialogue pilot
 
 With the private corpus, tokenizer and frozen inputs present, run these
 offline checks from the project root. They start no training or uploads.

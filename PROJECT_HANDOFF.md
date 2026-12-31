@@ -537,9 +537,32 @@ One control limits interpretation. Supplying earlier correct tokens helped
 measure fit but the previous free replies still failed. Keep expanded.
 See `evaluation/runs/ghost_9b_depth_fit_v1/verified.json`.
 
+## Corpus expansion
+
+The user chose a larger, reviewed training set. Follow [AGENTS.md](AGENTS.md).
+The clause trial closes the small tuning series. Keep expanded as the reference.
+
+- Private `datasets/ghost_9b_corpus_v1/` adds 24 original dialogues in eight
+  categories, 75 replies and 11,516 supervised tokens. The 57 selected blocks
+  come from 18 families absent from depth v5. I checked the passages against
+  archived HTML and reviewed my own writing. No independent review.
+- Training replies have a 205-word median. 28 have at most 60 words. The
+  two ten-turn threads cover an argument about value and a disputed cost
+  calculation. The longest transcript uses 1,132 of 1,536 tokens. No model
+  has trained on this batch yet. Read `delivery/trotsky-9b-corpus-dialogues-v1.md`.
+- [Rebuild checks](README.md#check-a-private-corpus-batch) cover all seven
+  frozen exclusion manifests, split families, twelve-word overlaps, source
+  integrity, review hashes and exact target replay. All 108 tests passed.
+- Next add a second varied batch. Include longer follow-ups in the middle
+  of conversations, more everyday exchanges, and a broader range of lengths.
+  Keep batch IDs unique. Audit legacy examples separately. Compare a larger
+  supervised pilot against expanded on fresh standalone conversations.
+  Use one ten-turn thread per model per bounded job with the same user
+  turns and separate generated histories. Keep local retrieval optional.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-clause-v1/1` queued at 13:26 IST
+Private `thanvirdiouf/trotsky-9b-depth-clause-v1/1` running at 13:39 IST
 on 31 December 2026. Saved cells and private T4 settings matched. All 103
 tests passed. Never duplicate. Estimate 13:46–13:57 IST from comparable
 19–22 minute runs plus queue and setup variation. Execution cap 45 minutes.

@@ -1,0 +1,54 @@
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+from build_corpus_dialogues import grams, parse, require_review, reserved_families
+
+
+class CorpusBatchTests(unittest.TestCase):
+    draft = ("## sample|history|work.htm|1,3|The speaker reports a recollection.\n"
+             "U> Why?\nA> First answer.\n\nA second paragraph.\nU> Sure?\nA> Probably.")
+
+    def test_role_boundaries_keep_paragraphs_and_separate_notes(self):
+        record, = parse(self.draft, 'persona')
+        self.assertEqual(record['blocks'], [1, 3])
+        self.assertEqual([m['role'] for m in record['messages']], ['system', 'user', 'assistant', 'user', 'assistant'])
+        self.assertEqual(record['messages'][2]['content'], 'First answer.\n\nA second paragraph.')
+        self.assertNotIn(record['note'], str(record['messages']))
+
+    def test_rejects_incomplete_or_malformed_turns(self):
+        for draft in (self.draft + '\nU> Last?', self.draft.replace('U> Sure?', 'A> Sure?'),
+                      self.draft.replace('Why?', '<|im_end|>'), self.draft.replace('Why?', '<think>draft</think>'),
+                      self.draft.replace('Probably.', ' '), self.draft.replace('history', 'invalid')):
+            with self.subTest(draft=draft), self.assertRaises(ValueError):
+                list(parse(draft, 'persona'))
+
+    def test_review_must_cover_exact_batch(self):
+        review = dict(items={'a':'first'}, reviewer='agent', checks={'a':'Speaker checked.'})
+        require_review(review, {'a':'first'})
+        for hashes in ({'a':'changed'}, {'a':'first', 'b':'added'}):
+            with self.assertRaises(ValueError):
+                require_review(review, hashes)
+        with self.assertRaises(ValueError):
+            require_review(dict(review, checks={'a':' '}), review['items'])
+
+    def test_ngrams_catch_case_and_punctuation_changes(self):
+        phrase = 'One two three four five six seven eight nine ten eleven twelve'
+        self.assertTrue(set(grams(phrase)).intersection(grams('X ' + phrase.upper().replace(' ', ', ') + '.')))
+
+    @patch('build_corpus_dialogues.Path.glob', return_value=[])
+    @patch('build_corpus_dialogues.read', return_value=[dict(work='c')])
+    @patch('build_corpus_dialogues.rows')
+    def test_reserves_whole_families_even_with_a_train_sibling(self, rows, *_):
+        catalog = {k: dict(source_family_id=v, url='/trotsky/'+k) for k,v in zip('abcde','11234')}
+        guard = SimpleNamespace(manifests=range(7), family_ids={'3'})
+        rows.return_value = [dict(document_id=k, source_family_id=c['source_family_id'],
+                                  split='validation' if k=='a' else 'train_seed_source')
+                             for k,c in catalog.items()]
+        self.assertEqual(reserved_families(catalog,guard), {'1','2','3'})
+        rows.return_value.pop()
+        with self.assertRaises(ValueError):
+            reserved_families(catalog,guard)

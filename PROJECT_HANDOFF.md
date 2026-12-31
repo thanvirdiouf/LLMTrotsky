@@ -597,6 +597,22 @@ Thread v1 failed an isolated import check before upload. V2 removes the
 unused dependency and tests the packaged imports. Both use the original
 rubric hash frozen before pilot training. All 113 tests passed.
 
+Both private jobs below were running at 23:38 IST, 31 December 2026.
+Saved cells and free T4 settings matched. Never duplicate either run.
+Prior ten-reply jobs took 7–9 minutes. Allowing for setup and longer
+histories, expect 23:45–23:54 IST. Execution limit 45 minutes each.
+
+- `thanvirdiouf/trotsky-9b-corpus-thread-reference-v2/1` uses expanded.
+- `thanvirdiouf/trotsky-9b-corpus-thread-candidate-v2/1` uses corpus pilot v1.
+
+Download each exact saved 1 `corpus_thread/*` under
+`evaluation/runs/ghost_9b_corpus_thread_v2/<arm>/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_thread_v2.py collect`
+when both finish. For a single completed arm, replace `collect` with
+`reference` or `candidate` to verify silently. Read only the paired
+`review.json` for grading. Freeze grades against the original rubric in
+`evaluation/ghost_9b_corpus_thread_v2/` before opening the key.
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.
 Gradio runs locally on 7860 using the official Kaggle Jupyter

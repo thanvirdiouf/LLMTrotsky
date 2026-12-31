@@ -515,23 +515,47 @@ to Treint. V5 removed the stage credit but missed checking authorship.
 It padded the strike answer. Neither handled the family concern well.
 Keep expanded. See `evaluation/runs/ghost_9b_depth_exposure_v1/unmasked.json`.
 
+## Likelihood of training answers
+
+Private `thanvirdiouf/trotsky-9b-depth-fit-v1/1` completed in 5.1 minutes.
+Verified both saved adapters and all ten fixed scores. Change in mean
+negative log likelihood per token in nats, credit v1 minus second v1.
+EOS excluded. Lower is better. Rank refers to the expected first token.
+
+| Target | Whole | First eight | Rest | Rank v4 → v5 |
+|---|---:|---:|---:|---:|
+| Overtime | −0.317 | −0.365 | −0.316 | 2 → 2 |
+| Language | −0.492 | −0.513 | −0.491 | 2 → 2 |
+| Recovery | −0.068 | −0.158 | −0.064 | 1 → 1 |
+| Stage | −1.152 | −1.132 | −1.161 | 9 → 3 |
+| Revised mean | −0.507 | −0.542 | −0.508 | |
+| Shared signature | +0.016 | −0.004 | +0.020 | 1 → 1 |
+
+Three of four cleared the frozen 0.10 threshold. Mean improvement exceeded
+the shared change by 0.523. Openings improved about as much as continuations.
+One control limits interpretation. Supplying earlier correct tokens helped
+measure fit but the previous free replies still failed. Keep expanded.
+See `evaluation/runs/ghost_9b_depth_fit_v1/verified.json`.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-fit-v1/1` running at 04:09 IST
-on 31 December 2026. Saved cells and private T4 verified. Never duplicate.
-Estimate 04:14–04:20 IST from the prior seven-minute run with two loads,
-ten fixed scores instead of generation and setup variance. Cap 45 minutes.
+Private `thanvirdiouf/trotsky-9b-depth-clause-v1/1` queued at 13:26 IST
+on 31 December 2026. Saved cells and private T4 settings matched. All 103
+tests passed. Never duplicate. Estimate 13:46–13:57 IST from comparable
+19–22 minute runs plus queue and setup variation. Execution cap 45 minutes.
 
-Compare v5 against v4 on the same five v5 targets with exact training
-prefixes. Separate the first eight tokens from the continuation. See
-`evaluation/ghost_9b_depth_fit_v1/run_lock.json` for the frozen rule.
-All 103 tests passed. Synthetic checks rejected swapped, missing and
-misordered receipts. Likelihood alone cannot establish answer quality.
+Test extra weight on decisions about permission and authorship, including
+both supported and unsupported credit. Same roles v1 start, fresh AdamW,
+24 updates at 1e-4, mixed turn weights, order and v5 data as saved credit v1.
+In 13 of 108 replies, average the whole reply loss and the selected clause
+loss equally. All 17,335 targets retained. Verified 178 selected tokens, no
+EOS in the spans. Synthetic test caught the old loss and a missing count.
+Two fresh standalone chats, five replies per arm. Paired sampling, 1.08
+output penalty and 512 cap. Local rubric frozen before submission.
 
-Fetch saved 1 `dev_result/*` to `evaluation/runs/ghost_9b_depth_fit_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_fit.py collect`.
-Use the shared control and the four revised probes to decide whether
-to address openings or test more focused training exposure.
+Download saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_depth_clause_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_clause.py collect`.
+Grade masked before unmasking. Confirm any gains against expanded.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

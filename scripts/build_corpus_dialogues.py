@@ -87,7 +87,7 @@ def check_overlap(records, sources, batch, catalog, reserved):
                 for m in r['messages'][1:]:
                     if m['content'].casefold() in seen or not fragments.isdisjoint(grams(m['content'])):
                         raise ValueError(f'Prior dialogue overlap in {path} with {r["id"]}')
-    for path in Path('evaluation').glob('ghost_9b_depth_*/rubric.json'):
+    for path in Path('evaluation').glob('ghost_9b_*/rubric.json'):
         for case in read(path).get('cases', []):
             for q in case.get('questions', []):
                 if q.casefold() in seen or not fragments.isdisjoint(grams(q)):

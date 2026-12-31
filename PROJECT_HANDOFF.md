@@ -537,48 +537,55 @@ One control limits interpretation. Supplying earlier correct tokens helped
 measure fit but the previous free replies still failed. Keep expanded.
 See `evaluation/runs/ghost_9b_depth_fit_v1/verified.json`.
 
+- Clause v1 saved 1 verified 24 updates, 13 focused replies, 17,335
+  supervised tokens, 496 changed tensors and reloads. T4 peak allocated
+  8.75 GiB, reserved 10.20 GiB, 18.8 minutes. This changed the loss on 178
+  tokens within credit v1's training examples.
+- Masked agent review gave credit v1 one full, three partial and one missing.
+  All five finished, with 36, 416, 10, 37 and 68 words (median 37). Clause
+  scored zero full, three partial and two missing. Its opening ran past the
+  cap, skipping two follow-ups. Completed lengths were 30 and 61 (median
+  45.5). Both disclosed the anonymous writer's occupation. See local
+  `evaluation/runs/ghost_9b_depth_clause_v1/unmasked.json` and SOURCE_REVIEW.
+  Keep expanded and close the weight experiments.
+
 ## Corpus expansion
 
-The user chose a larger, reviewed training set. Follow [AGENTS.md](AGENTS.md).
-The clause trial closes the small tuning series. Keep expanded as the reference.
+Follow [AGENTS.md](AGENTS.md). The two private batches in
+`datasets/ghost_9b_corpus_v{1,2}/` include 48 original dialogues, 156
+replies, 34 source families and 21,680 supervised tokens. Each batch has
+two ten-turn conversations. Training medians were 205 and 85 words, combined
+115.5. Of 156 replies, 65 have at most 60 words and 62 have at least 200.
+Keep the 200–300 target for generated conversations including brief turns.
 
-- Private `datasets/ghost_9b_corpus_v1/` adds 24 original dialogues in eight
-  categories, 75 replies and 11,516 supervised tokens. The 57 selected blocks
-  come from 18 families absent from depth v5. I checked the passages against
-  archived HTML and reviewed my own writing. No independent review.
-- Training replies have a 205-word median. 28 have at most 60 words. The
-  two ten-turn threads cover an argument about value and a disputed cost
-  calculation. The longest transcript uses 1,132 of 1,536 tokens. No model
-  has trained on this batch yet. Read `delivery/trotsky-9b-corpus-dialogues-v1.md`.
-- [Rebuild checks](README.md#check-a-private-corpus-batch) cover all seven
-  frozen exclusion manifests, split families, twelve-word overlaps, source
-  integrity, review hashes and exact target replay. All 108 tests passed.
-- Next add a second varied batch. Include longer follow-ups in the middle
-  of conversations, more everyday exchanges, and a broader range of lengths.
-  Keep batch IDs unique. Audit legacy examples separately. Compare a larger
-  supervised pilot against expanded on fresh standalone conversations.
-  Use one ten-turn thread per model per bounded job with the same user
-  turns and separate generated histories. Keep local retrieval optional.
+- Batch 1 has 75 replies across 18 families. Batch 2 adds 81 across 16.
+  Replaced two drafts whose source overlapped reserved text. I checked the
+  selected blocks against archived HTML and reviewed my own writing.
+  No independent review. Reading copies in `delivery/trotsky-9b-corpus-dialogues-v{1,2}.md`.
+- [Rebuild checks](README.md#check-a-private-corpus-batch) cover seven
+  exclusion manifests, split families, twelve-word overlaps, source and
+  review hashes, assistant masks and exact token replay. The longest
+  transcript uses 1,132 of 1,536 tokens. The guard now checks questions
+  from all 9B rubric directories.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-depth-clause-v1/1` running at 13:39 IST
-on 31 December 2026. Saved cells and private T4 settings matched. All 103
-tests passed. Never duplicate. Estimate 13:46–13:57 IST from comparable
-19–22 minute runs plus queue and setup variation. Execution cap 45 minutes.
+Private `thanvirdiouf/trotsky-9b-corpus-pilot-v1/1` was queued at 14:13 IST
+on 31 December 2026. Saved cells and private T4 settings matched. All 109
+tests passed. Never resubmit. Estimate 14:37–14:49 IST from the 19–22
+minute pilots, 48 versus 24 updates, longer data and queue uncertainty.
+Execution cap 45 minutes.
 
-Test extra weight on decisions about permission and authorship, including
-both supported and unsupported credit. Same roles v1 start, fresh AdamW,
-24 updates at 1e-4, mixed turn weights, order and v5 data as saved credit v1.
-In 13 of 108 replies, average the whole reply loss and the selected clause
-loss equally. All 17,335 targets retained. Verified 178 selected tokens, no
-EOS in the spans. Synthetic test caught the old loss and a missing count.
-Two fresh standalone chats, five replies per arm. Paired sampling, 1.08
-output penalty and 512 cap. Local rubric frozen before submission.
+Fresh rank-8 LoRA on frozen NF4 Qwen3.5-9B. One pass over both new
+batches at 1e-4 with mixed turn and token weighting. Compare against expanded
+on two fresh standalone chats, five replies per arm, 512 tokens each.
+This compares complete recipes. It cannot isolate dataset size or LoRA rank.
 
-Download saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_depth_clause_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_depth_clause.py collect`.
-Grade masked before unmasking. Confirm any gains against expanded.
+Download saved 1 `depth_pilot/*` to `evaluation/runs/ghost_9b_corpus_pilot_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_pilot.py collect`.
+Grade masked against the local rubric before opening the key. The separate
+ten-turn test in `evaluation/ghost_9b_corpus_thread_v1/rubric.json` remains
+unrun. Use one bounded job per adapter with independent histories.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

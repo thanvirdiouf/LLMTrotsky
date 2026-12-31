@@ -48,8 +48,8 @@ Read [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) and check Git status. Use
 
 Spend about half the effort on corpus work, a fifth on personality and
 conversation design, a fifth on training and evaluation, and the rest on
-packaging. Finish the pending clause comparison. End the series of small
-parameter and weight edits unless a result changes the next decision.
+packaging. The clause comparison closed the series of small weight edits.
+Revisit adapter capacity if fresh comparisons point to a capacity limit.
 
 ### Grow the private dataset in reviewed batches
 

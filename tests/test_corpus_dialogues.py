@@ -1,11 +1,14 @@
+import json
 import sys
 import unittest
+from contextlib import chdir
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from build_corpus_dialogues import grams, parse, require_review, reserved_families
+from build_corpus_dialogues import check_overlap, grams, parse, require_review, reserved_families
 
 
 class CorpusBatchTests(unittest.TestCase):
@@ -38,6 +41,18 @@ class CorpusBatchTests(unittest.TestCase):
     def test_ngrams_catch_case_and_punctuation_changes(self):
         phrase = 'One two three four five six seven eight nine ten eleven twelve'
         self.assertTrue(set(grams(phrase)).intersection(grams('X ' + phrase.upper().replace(' ', ', ') + '.')))
+
+    def test_protects_questions_from_new_corpus_trials(self):
+        with TemporaryDirectory() as root, chdir(root):
+            Path('corpus_mia').mkdir()
+            Path('corpus_mia/documents.jsonl').touch()
+            rubric = Path('evaluation/ghost_9b_corpus_pilot_v1/rubric.json')
+            rubric.parent.mkdir(parents=True)
+            records = list(parse(self.draft, 'persona'))
+            for question in ('WHY?', 'Probably.'):
+                rubric.write_text(json.dumps({'cases': [{'questions': [question]}]}))
+                with self.subTest(question=question), self.assertRaisesRegex(ValueError, 'Development question'):
+                    check_overlap(records, [], Path('new'), {}, set())
 
     @patch('build_corpus_dialogues.Path.glob', return_value=[])
     @patch('build_corpus_dialogues.read', return_value=[dict(work='c')])

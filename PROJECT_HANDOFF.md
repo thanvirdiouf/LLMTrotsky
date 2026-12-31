@@ -622,24 +622,38 @@ I checked 13 source blocks against archived HTML, then reviewed my drafts
 for speaker attribution, corrections, changing assumptions and privacy.
 See private `datasets/ghost_9b_corpus_v3/SOURCE_REVIEW.json` and
 `delivery/trotsky-9b-corpus-dialogues-v3.md`. Original batches reproduced
-unchanged. All 114 tests passed. No model has trained on batch 3.
+unchanged. All 114 tests passed.
+
+Private `thanvirdiouf/trotsky-9b-corpus-memory-v1/1` verified ten backward
+passes on the longest transcript with the 280-token target. Expanded weights
+unchanged. T4 peak allocation 9.66 GiB, reservation 11.02 GiB, 3.40 GiB
+free at the end with 0.16 GiB simulated AdamW buffers. All 496 gradients
+present, loss 2.631 and norm 1.261. No optimizer update or generation.
+This tests one example and cannot establish fit for all 2,560-token inputs.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-memory-v1/1` was running at 23:59
-IST on 31 December 2026. All saved cells and free T4 settings matched.
-Never resubmit. Expect 00:05–00:11 IST on 1 January 2027, allowing for
-setup and ten backward passes versus the earlier five-minute fit check.
-The execution limit is 45 minutes.
+Private `thanvirdiouf/trotsky-9b-corpus-continuation-v1/1` running at
+00:12 IST, 1 January 2027. Three saved cells, parent slug and free T4
+settings match. Never resubmit. Expect 00:24–00:32 IST given 19–22 minutes
+for earlier 108-reply fits, fewer but longer turns, setup and two evaluations.
+The 45-minute execution limit is an upper bound.
 
-Check memory on batch 3's longest dialogue and largest target with simulated
-AdamW buffers. No optimizer steps or generated replies. Download saved 1
-`depth_memory.json` to `evaluation/runs/ghost_9b_corpus_memory_v1/download/`.
-Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_memory.py verify`.
-Confirm 496 gradients, unchanged weights and memory headroom. A pass covers
-this example, not every 2,560-token sequence. If viable, compare a supervised
-continuation on the longer dialogues against its unchanged corpus parent on
-fresh prompts. Keep the expanded reference and protect all prior questions.
+The experiment continues the corpus pilot from its saved weights on
+batch 3. Four fresh AdamW steps at 1e-4, mixed token and turn loss, 40
+replies and 6,030 supervised tokens. The isolated CPU check accepted the
+saved factors and rejected a wrong parent, changed order and altered factor
+before optimizer construction. The notebook also checks all loaded factors
+on the GPU. The original expanded reference remains unchanged.
+
+Download saved 1 `depth_pilot/*` under
+`evaluation/runs/ghost_9b_corpus_continuation_v1/download/`.
+Run `.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_continuation.py collect`.
+Compare the parent and candidate on the same new five-turn conversation,
+with separate histories, matched seeds and the original 512-token limit.
+Freeze masked grades against the local rubric before opening the key.
+Inspect late follow-ups and attribution separately from length. A positive
+development result still needs confirmation against expanded.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

@@ -685,6 +685,28 @@ Keep expanded as reference.
 
 ## Pending work
 
+Private `thanvirdiouf/trotsky-9b-corpus-history-v2/1` running at 16:57
+IST, 1 January 2027. Three saved cells, both source slugs and free T4
+match. Never resubmit. Expect 17:06–17:14 IST based on earlier paired
+inference taking 7–11 minutes plus setup and variable reply lengths.
+
+Both adapters answer five follow-ups independently with the same
+agent-written history, original user questions, per-turn seeds and
+512-token limit. Four revisit the tool library. The fifth tests exact
+copying after an alternative slogan. No training. These familiar probes
+cannot establish live chat quality. V1 stayed local. V2 caches the
+vocabulary size during verification. Prompts and rubric match. Both
+simulations rejected six corruptions. All four batches reproduced with
+the new history exclusions. All 115 tests passed.
+
+Download saved 1 `dev_result/*` under
+`evaluation/runs/ghost_9b_corpus_history_v2/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_history_v2.py collect`.
+Inspect masked metrics first. Grade `review.json` against
+`evaluation/ghost_9b_corpus_history_v2/rubric.json`. Freeze the agent's
+`SOURCE_REVIEW.json` before reading the key. Use the results to guide
+new source-reviewed dialogues or fresh conversation testing.
+
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.
 Gradio runs locally on 7860 using the official Kaggle Jupyter

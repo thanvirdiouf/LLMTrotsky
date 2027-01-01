@@ -719,36 +719,32 @@ words, 125 at most 60 and 128 at least 200. Batch 5 has a median of 63
 including copy requests and corrections. Its nine fifth turns have a
 median of 200. The goal for generated conversations remains 200–300.
 
-Use a single seeded shuffle of all five batches and fresh rank-8 factors
-to test the larger corpus without repeatedly restarting the optimizer
-on small batches. Compare with expanded. This changes data and training
-history together. Freeze two new chats and criteria locally before
-fitting, then run paired inference separately. CPU simulation reproduced
-the initial factors, rejected wrong weights, order and initialization,
-and replayed synthetic evaluation receipts. No model quality inference.
+Private `thanvirdiouf/trotsky-9b-corpus-mixed-v1/1` completed in 29.2
+minutes with no generation. Verified fresh rank-8 initialization, one
+seeded shuffle across the five batches, 74 updates, 41,952 supervised
+tokens, all 496 tensors changed and finite, unchanged reference and
+matching tokenizer. Peak T4 allocation 9.66 GiB, reservation 13.31 GiB.
+See private `evaluation/runs/ghost_9b_corpus_mixed_v1/verified.json`.
+The comparison changes both data and training history. Keep expanded
+as reference. All 115 tests passed before submission.
 
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-mixed-v1/1` running at 17:25
-IST, 1 January 2027. All three cells, expanded input and free T4 match.
-Never resubmit. Expect 17:57–18:06 IST. The earlier pilot took 19.2
-minutes including setup and evaluation. Training now processes 247,601
-prefix plus target tokens versus 109,847, with no generation. Execution
-cap 45 minutes. All 115 local tests passed.
+Private `thanvirdiouf/trotsky-9b-corpus-mixed-eval-v1/1` running at
+18:11 IST, 1 January 2027. Three saved cells, both adapter sources and
+free T4 match. Never resubmit. Expect 18:19–18:25 IST based on 8.7
+minutes for the previous ten replies, allowing for setup and longer
+answers. Preflight matched the frozen questions, isolated imports and
+tokenizer prefixes with synthetic histories. Both adapters now answer
+two fresh standalone chats with separate histories, five turns apiece.
 
-Download exact saved 1 `depth_pilot/*` into
-`evaluation/runs/ghost_9b_corpus_mixed_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_mixed.py collect`
-to verify initialization, 74 updates, 41,952 supervised tokens, adapter
-hashes and 496 changed tensors. Diagnose any failure before proceeding.
-
-After success use the same helper with `prepare_eval`, then `check_eval`.
-Check for existing jobs before submitting private
-`training/kaggle_cli/ghost_9b_corpus_mixed_eval_v1`. Ten replies maximum,
-two chats per arm, same pinned 9B, one free T4. Use `collect_eval` after
-downloading that version's `dev_result/*` under its own run's `download/`.
-Freeze the masked review against the original mixed rubric before opening
-the key. No automatic promotion.
+Download exact saved 1 `dev_result/*` under
+`evaluation/runs/ghost_9b_corpus_mixed_eval_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_mixed.py collect_eval`.
+Inspect masked metrics first. Grade `review.json` against the pretraining
+`evaluation/ghost_9b_corpus_mixed_v1/rubric.json`. Freeze the evaluation
+run's `SOURCE_REVIEW.json` before opening the mixed training key. Use
+the rubric to decide on fresh confirmation. No automatic promotion.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

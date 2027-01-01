@@ -683,29 +683,72 @@ could suggest the labels. This is implementing-agent development review.
 See private `evaluation/runs/ghost_9b_corpus_followup_v1/SOURCE_REVIEW.json`.
 Keep expanded as reference.
 
+### Fixed histories
+
+Private `thanvirdiouf/trotsky-9b-corpus-history-v2/1` finished in 8.7
+minutes. V1 stayed local. Verified both adapters, fixed prompts and
+response tokens. Both completed five of five without skips, truncations,
+private output, empty replies or repeated eight-word sequences.
+
+| Adapter | Words in order | Median | Full / partial / missing | Scores |
+|---|---|---:|---|---|
+| Continuation | 322, 31, 69, 171, 12 | 69 | 1 / 3 / 1 | 1, 0, 1, 1, 0 |
+| Follow-up | 400, 58, 38, 188, 9 | 58 | 0 / 3 / 2 | 1, 0, 0, 1, 0 |
+
+I graded masked replies before revealing the key. Same axes as above.
+Both invented shortages, missed a later real shortage and refused
+authorized copying. Only continuation handled uncertain credit. It
+added a period on the last item, while follow-up copied the assistant’s
+alternative. Neither qualifies. The agent-written histories let every
+question run independently. These familiar probes include two copy
+requests. They cannot measure live continuity or representative length.
+See `evaluation/runs/ghost_9b_corpus_history_v2/SOURCE_REVIEW.json`.
+
+### Mixed corpus
+
+Batch 5 adds 12 dialogues and 60 replies. I checked 29 blocks against
+archived HTML and reviewed my drafts against them, including speaker
+roles, changing figures and five exact reproductions. I replaced a
+planning scenario too close to an earlier example. See the private
+`delivery/trotsky-9b-corpus-dialogues-v5.md` and
+`datasets/ghost_9b_corpus_v5/SOURCE_REVIEW.json`. No independent review.
+
+All five batches total 74 dialogues, 301 replies and 60 catalog families.
+Some entries are installments of the same work. Training median 121
+words, 125 at most 60 and 128 at least 200. Batch 5 has a median of 63
+including copy requests and corrections. Its nine fifth turns have a
+median of 200. The goal for generated conversations remains 200–300.
+
+Use a single seeded shuffle of all five batches and fresh rank-8 factors
+to test the larger corpus without repeatedly restarting the optimizer
+on small batches. Compare with expanded. This changes data and training
+history together. Freeze two new chats and criteria locally before
+fitting, then run paired inference separately. CPU simulation reproduced
+the initial factors, rejected wrong weights, order and initialization,
+and replayed synthetic evaluation receipts. No model quality inference.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-history-v2/1` running at 16:57
-IST, 1 January 2027. Three saved cells, both source slugs and free T4
-match. Never resubmit. Expect 17:06–17:14 IST based on earlier paired
-inference taking 7–11 minutes plus setup and variable reply lengths.
+Private `thanvirdiouf/trotsky-9b-corpus-mixed-v1/1` running at 17:25
+IST, 1 January 2027. All three cells, expanded input and free T4 match.
+Never resubmit. Expect 17:57–18:06 IST. The earlier pilot took 19.2
+minutes including setup and evaluation. Training now processes 247,601
+prefix plus target tokens versus 109,847, with no generation. Execution
+cap 45 minutes. All 115 local tests passed.
 
-Both adapters answer five follow-ups independently with the same
-agent-written history, original user questions, per-turn seeds and
-512-token limit. Four revisit the tool library. The fifth tests exact
-copying after an alternative slogan. No training. These familiar probes
-cannot establish live chat quality. V1 stayed local. V2 caches the
-vocabulary size during verification. Prompts and rubric match. Both
-simulations rejected six corruptions. All four batches reproduced with
-the new history exclusions. All 115 tests passed.
+Download exact saved 1 `depth_pilot/*` into
+`evaluation/runs/ghost_9b_corpus_mixed_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_mixed.py collect`
+to verify initialization, 74 updates, 41,952 supervised tokens, adapter
+hashes and 496 changed tensors. Diagnose any failure before proceeding.
 
-Download saved 1 `dev_result/*` under
-`evaluation/runs/ghost_9b_corpus_history_v2/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_history_v2.py collect`.
-Inspect masked metrics first. Grade `review.json` against
-`evaluation/ghost_9b_corpus_history_v2/rubric.json`. Freeze the agent's
-`SOURCE_REVIEW.json` before reading the key. Use the results to guide
-new source-reviewed dialogues or fresh conversation testing.
+After success use the same helper with `prepare_eval`, then `check_eval`.
+Check for existing jobs before submitting private
+`training/kaggle_cli/ghost_9b_corpus_mixed_eval_v1`. Ten replies maximum,
+two chats per arm, same pinned 9B, one free T4. Use `collect_eval` after
+downloading that version's `dev_result/*` under its own run's `download/`.
+Freeze the masked review against the original mixed rubric before opening
+the key. No automatic promotion.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

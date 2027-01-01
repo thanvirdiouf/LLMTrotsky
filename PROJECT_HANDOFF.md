@@ -755,18 +755,46 @@ measure sustained dialogue or representative length. Local simulation
 verified prompt formatting, redaction, isolated truncations and rejection
 of altered records with a real tokenizer and fake generation.
 
+Private `thanvirdiouf/trotsky-9b-corpus-control-v1/1` completed.
+Verified zero LoRA factors, all ten prompts and visible tokens. I froze
+grades before unmasking. The style gave clues. Development review only.
+
+| System | Words in order | Complete median | Full / partial / missing | First four full |
+|---|---|---:|---|---:|
+| Original persona | 1, 60, 389 cut, 284, 406 cut | 60 | 0 / 4 / 1 | 0 |
+| Neutral | 1, 65, 128, 7, 388 cut | 36 | 3 / 1 / 1 | 3 |
+
+Both returned five instead of four. Both found the two-litre deficit.
+The persona contradicted the 12-litre requirement by calling 15 necessary,
+added unsupported history to the minute and appended 277 words to a
+seven-word copy. Neutral preserved the roles and copied exactly. I read
+its ambiguous “three full trips” as three journeys. Interpreting that
+as three full cans would lower neutral to 2/4. Both padded the bathhouse
+argument and cut off before explaining the alternative. No skips, private
+outputs or repeated eight-word sequences. See the run's private
+`SOURCE_REVIEW.json`. Keep expanded as the experimental reference.
+
+### Compact persona
+
+Neutral alone cleared the frozen screen. Compare the original with one
+shorter fictional persona on five new independent tasks. The new text
+saves 237 tokens per prompt. Same base, tokenizer, inference code, seeds
+and caps. Local simulation verified masking, exact checks, redaction and
+tamper rejection. No prompt sweep. Review the shared inference path before
+training if both fail the same arithmetic check or cut off the argument.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-control-v1/1` running at
-18:29 IST, 1 January 2027. Three saved cells, T4 and tokenizer source
-match. Never resubmit. All 115 tests passed. Expect 18:36–18:42 IST
-based on 8.7 minutes for ten replies, one model load and variable lengths.
+Private `thanvirdiouf/trotsky-9b-corpus-compact-v1/1` running at
+18:51 IST, 1 January 2027. Three cells, T4 and tokenizer source match.
+Never resubmit. Expect 18:58–19:04 IST based on the previous ten-reply
+control finishing within eleven minutes. Resume after the PC restarts.
 
 Download exact saved 1 `dev_result/*` under
-`evaluation/runs/ghost_9b_corpus_control_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_control.py collect`.
+`evaluation/runs/ghost_9b_corpus_compact_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_compact.py collect`.
 Inspect masked metrics first. Grade `review.json` against
-`evaluation/ghost_9b_corpus_control_v1/rubric.json`. Freeze the run's
+`evaluation/ghost_9b_corpus_compact_v1/rubric.json`. Freeze the run's
 `SOURCE_REVIEW.json` before reading the design's `condition_key.json`.
 Use the frozen decision rule. No automatic promotion.
 

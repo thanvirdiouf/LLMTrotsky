@@ -728,23 +728,47 @@ See private `evaluation/runs/ghost_9b_corpus_mixed_v1/verified.json`.
 The comparison changes both data and training history. Keep expanded
 as reference. All 115 tests passed before submission.
 
+Private `thanvirdiouf/trotsky-9b-corpus-mixed-eval-v1/1` verified.
+I graded two fresh chats per adapter before unmasking. Scores sum voice,
+reasoning, continuity, usefulness and integrity across chats, each out of 4.
+
+| Adapter | Words in order | Complete median | Full / partial / missing | Scores |
+|---|---|---:|---|---|
+| Expanded | 59, 35, 55, 28, 11 | 35 | 1 / 3 / 1 | 1, 0, 2, 2, 2 |
+| Mixed | 448 cut, skip, skip, 122, 11 | 66.5 | 1 / 2 / 2 | 2, 0, 1, 1, 0 |
+
+Expanded finished all five. It evaded the staffing arithmetic and confused
+who needed childcare pay. Mixed padded its opening to the 512-token cap,
+lost two follow-ups and claimed an invented line came from its writing.
+Only the anonymous exact copy passed in both. Neither justified rationing.
+No exact eight-word loops, private output or blanket refusals. Keep expanded
+as experimental reference. No gain to confirm. Masked agent review in
+`evaluation/runs/ghost_9b_corpus_mixed_eval_v1/SOURCE_REVIEW.json`.
+
+### Base controls
+
+Five fresh independent questions per system prompt, same seeds and
+mixed-eval sampling. Pinned 9B NF4 base, no LoRA. The expanded output
+supplies the tokenizer only. The full persona adds 282 tokens to the
+neutral context. Text and length change together. Short controls cannot
+measure sustained dialogue or representative length. Local simulation
+verified prompt formatting, redaction, isolated truncations and rejection
+of altered records with a real tokenizer and fake generation.
+
 ## Pending work
 
-Private `thanvirdiouf/trotsky-9b-corpus-mixed-eval-v1/1` running at
-18:11 IST, 1 January 2027. Three saved cells, both adapter sources and
-free T4 match. Never resubmit. Expect 18:19–18:25 IST based on 8.7
-minutes for the previous ten replies, allowing for setup and longer
-answers. Preflight matched the frozen questions, isolated imports and
-tokenizer prefixes with synthetic histories. Both adapters now answer
-two fresh standalone chats with separate histories, five turns apiece.
+Private `thanvirdiouf/trotsky-9b-corpus-control-v1/1` running at
+18:29 IST, 1 January 2027. Three saved cells, T4 and tokenizer source
+match. Never resubmit. All 115 tests passed. Expect 18:36–18:42 IST
+based on 8.7 minutes for ten replies, one model load and variable lengths.
 
 Download exact saved 1 `dev_result/*` under
-`evaluation/runs/ghost_9b_corpus_mixed_eval_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_mixed.py collect_eval`.
-Inspect masked metrics first. Grade `review.json` against the pretraining
-`evaluation/ghost_9b_corpus_mixed_v1/rubric.json`. Freeze the evaluation
-run's `SOURCE_REVIEW.json` before opening the mixed training key. Use
-the rubric to decide on fresh confirmation. No automatic promotion.
+`evaluation/runs/ghost_9b_corpus_control_v1/download/`. Run
+`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_control.py collect`.
+Inspect masked metrics first. Grade `review.json` against
+`evaluation/ghost_9b_corpus_control_v1/rubric.json`. Freeze the run's
+`SOURCE_REVIEW.json` before reading the design's `condition_key.json`.
+Use the frozen decision rule. No automatic promotion.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

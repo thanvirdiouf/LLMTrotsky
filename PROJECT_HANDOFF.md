@@ -663,24 +663,27 @@ source roles, changing constraints, attribution and consent. See private
 five-turn chats reaching 200 words. Across four batches we have 62
 dialogues, 241 replies and 48 source families. All 114 tests passed.
 
+Private `thanvirdiouf/trotsky-9b-corpus-followup-v1/1` completed.
+Verified continuation v1 as parent, ten batch 4 updates, 7,153 supervised
+tokens, all 496 changed tensors, both reloads and prompt replay. Peak T4
+allocation 8.81 GiB. Both failed the five-turn tool-library conversation.
+
+| Adapter | Words in order | Median of completed replies | Full / partial / missing | Scores |
+|---|---|---:|---|---|
+| Continuation | 462 cut, four skipped | undefined | 0 / 1 / 4 | 1, 0, 0, 1, 0 |
+| Follow-up | 420, 443 cut, three skipped | 420 | 0 / 2 / 3 | 1, 1, 1, 1, 0 |
+
+Both padded and invented conditions. Follow-up correctly counted the drills
+initially, then contradicted that allocation. No exact eight-word loops,
+private outputs, empty replies or blanket refusals. Neither reached credit,
+privacy or the final shortage. Truncated fragments can earn partial credit.
+A zero for unobserved continuity means no demonstration. Same axes as above.
+I froze masked grades before opening the key, though download file sizes
+could suggest the labels. This is implementing-agent development review.
+See private `evaluation/runs/ghost_9b_corpus_followup_v1/SOURCE_REVIEW.json`.
+Keep expanded as reference.
+
 ## Pending work
-
-Private `thanvirdiouf/trotsky-9b-corpus-followup-v1/1` running at 00:39
-IST, 1 January 2027. Three saved cells match, private free T4 confirmed.
-Never resubmit. Expect 00:52–01:00 IST based on the preceding 40-reply
-fit, shorter contexts, six more updates and ten evaluation replies.
-The 45-minute execution limit is an upper bound.
-
-This tests batch 4 starting from continuation v1, with fresh AdamW at
-1e-4. The CPU preflight rejected a wrong parent, altered factor and
-reversed plan. Download saved 1 `depth_pilot/*` under
-`evaluation/runs/ghost_9b_corpus_followup_v1/download/`. Run
-`.venv-tokenizer/bin/python training/ghost_9b_v1/freeze_corpus_followup.py collect`.
-Check ten updates, 7,153 supervised tokens and 496 changed tensors. Grade
-masked `review.json` using `evaluation/ghost_9b_corpus_followup_v1/rubric.json`
-and freeze `SOURCE_REVIEW.json` before revealing the key. Inspect arithmetic,
-changed conditions, exact wording and the final objection separately from
-length. Confirm any gain against expanded on fresh conversations.
 
 Interactive preview `thanvirdiouf/trotsky-9b-interactive/1` saved privately
 without execution. Pulled cells match `ghost_9b_interactive_v1`.

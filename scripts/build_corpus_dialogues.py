@@ -89,9 +89,10 @@ def check_overlap(records, sources, batch, catalog, reserved):
                         raise ValueError(f'Prior dialogue overlap in {path} with {r["id"]}')
     for path in Path('evaluation').glob('ghost_9b_*/rubric.json'):
         for case in read(path).get('cases', []):
-            for q in case.get('questions', []):
-                if q.casefold() in seen or not fragments.isdisjoint(grams(q)):
-                    raise ValueError(f'Development question overlap in {path}')
+            history = [m['content'] for m in case.get('history', [])]
+            for text in [*case.get('questions', []), *history]:
+                if text.casefold() in seen or not fragments.isdisjoint(grams(text)):
+                    raise ValueError(f'Development question or history overlap in {path}')
     for source in sources:
         fragments.update(grams(source['passage']))
     with Path('corpus_mia/documents.jsonl').open() as stream:

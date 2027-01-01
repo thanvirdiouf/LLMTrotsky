@@ -63,6 +63,22 @@ class CorpusBatchTests(unittest.TestCase):
                 with self.subTest(question=question), self.assertRaisesRegex(ValueError, 'Development question'):
                     check_overlap(records, [], Path('new'), {}, set())
 
+    def test_protects_both_sides_of_fixed_development_histories(self):
+        with TemporaryDirectory() as root, chdir(root):
+            Path('corpus_mia').mkdir()
+            Path('corpus_mia/documents.jsonl').touch()
+            rubric = Path('evaluation/ghost_9b_fixed/rubric.json')
+            rubric.parent.mkdir(parents=True)
+            phrase = 'one two three four five six seven eight nine ten eleven twelve'
+            history = [dict(role='user', content='WHY?'),
+                       dict(role='assistant', content='Consider ' + phrase + '.')]
+            rubric.write_text(json.dumps(dict(cases=[dict(history=history, questions=['Next?'])])))
+            clean = self.draft.replace('Why?', 'Start?')
+            for draft in (self.draft, clean.replace('Probably.', phrase.upper())):
+                with self.subTest(draft=draft), self.assertRaisesRegex(ValueError, 'Development'):
+                    check_overlap(list(parse(draft, 'persona')), [], Path('new'), {}, set())
+            check_overlap(list(parse(clean, 'persona')), [], Path('new'), {}, set())
+
     @patch('build_corpus_dialogues.Path.glob', return_value=[])
     @patch('build_corpus_dialogues.read', return_value=[dict(work='c')])
     @patch('build_corpus_dialogues.rows')

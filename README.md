@@ -94,8 +94,10 @@ Before export, review each exchange against its passage. In the batch's
 and a source check for each ID under `checks`. Export freezes the local
 training files and writes a reading copy under `delivery/`. Use a new
 version for revisions. Only IDs and messages enter `train.jsonl`.
-Keep development questions under `evaluation/ghost_9b_*/rubric.json` in
-`cases[].questions` so the overlap check protects them in later batches.
+In `evaluation/ghost_9b_*/rubric.json`, store questions in `cases[].questions`
+and any fixed conversation turns in `cases[].history` as role/content messages.
+The overlap check excludes exact messages and shared twelve-word sequences
+from future training dialogues.
 
 ## Reproduce the earlier dialogue pilot
 
